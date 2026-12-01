@@ -52,21 +52,22 @@ public class HLManager : MonoBehaviour
 
     public Prediction CurrentPrediction => currentPrediction;
 
-    // 最後に反映した革命状態
     private bool lastRevolutionState;
     private bool revolutionStateInitialized = false;
 
     private void Start()
     {
-        highButton.onClick.AddListener(OnHighButtonClicked);
-        lowButton.onClick.AddListener(OnLowButtonClicked);
+        if (highButton != null)
+            highButton.onClick.AddListener(OnHighButtonClicked);
+
+        if (lowButton != null)
+            lowButton.onClick.AddListener(OnLowButtonClicked);
 
         StartGame();
     }
 
     private void Update()
     {
-        // 革命状態を常に監視
         CheckRevolutionState();
     }
 
@@ -85,9 +86,15 @@ public class HLManager : MonoBehaviour
 
     public void StartGame()
     {
+        if (deck == null || turnManager == null ||
+            scoreManager == null || timerManager == null)
+        {
+            Debug.LogError("HLManagerの参照が不足しています！");
+            return;
+        }
+
         deck.CreateDeck();
 
-        // ターン管理を先に初期化
         turnManager.Initialize();
 
         if (abilityManager != null)
@@ -102,7 +109,6 @@ public class HLManager : MonoBehaviour
 
         previousCard = null;
 
-        // 革命状態を初期化
         revolutionStateInitialized = false;
         CheckRevolutionState();
 
@@ -209,17 +215,21 @@ public class HLManager : MonoBehaviour
 
     private void SetButtonsInteractable(bool value)
     {
-        bool highAllowed = abilityManager == null ||
-            !abilityManager.IsPredictionBlocked(
+        bool highAllowed = true;
+        bool lowAllowed = true;
+
+        if (abilityManager != null && turnManager != null)
+        {
+            highAllowed = !abilityManager.IsPredictionBlocked(
                 turnManager.CurrentPlayer,
                 Prediction.High
             );
 
-        bool lowAllowed = abilityManager == null ||
-            !abilityManager.IsPredictionBlocked(
+            lowAllowed = !abilityManager.IsPredictionBlocked(
                 turnManager.CurrentPlayer,
                 Prediction.Low
             );
+        }
 
         if (highButton != null)
             highButton.interactable = value && highAllowed;
@@ -256,7 +266,6 @@ public class HLManager : MonoBehaviour
 
         int predictingPlayer = turnManager.CurrentPlayer;
 
-        // 妨害されている予想なら操作禁止
         if (abilityManager != null &&
             abilityManager.IsPredictionBlocked(
                 predictingPlayer,
@@ -268,9 +277,7 @@ public class HLManager : MonoBehaviour
 
         currentPrediction = prediction;
 
-        Debug.Log(
-            $"PLAYER {predictingPlayer} の予想：{prediction}"
-        );
+        Debug.Log($"PLAYER {predictingPlayer} の予想：{prediction}");
 
         turnManager.SetPrediction(prediction);
 
@@ -332,15 +339,12 @@ public class HLManager : MonoBehaviour
 
         DisplayCard(currentCard);
 
-        Debug.Log(
-            $"次のカード：{currentCard.suit} {currentCard.number}"
-        );
+        Debug.Log($"次のカード：{currentCard.suit} {currentCard.number}");
     }
 
     // =========================
-    // 正解判定
+    // 正解判定・ポイント計算
     // =========================
-
 
     private void CheckPredictions(HighLowDeck.CardData nextCard)
     {
@@ -352,7 +356,7 @@ public class HLManager : MonoBehaviour
 
         Prediction correctPrediction;
 
-        // 同じ数字の場合
+        // 同じ数字ならHIGHを正解にする
         if (newNumber == oldNumber)
         {
             correctPrediction = Prediction.High;
@@ -361,16 +365,18 @@ public class HLManager : MonoBehaviour
         }
         else
         {
-            // 通常の正解判定
             correctPrediction =
                 newNumber > oldNumber
                 ? Prediction.High
                 : Prediction.Low;
         }
 
-        // 革命中ならHIGHとLOWを逆転
-        if (abilityManager != null &&
-            abilityManager.ShouldReverseHighLow)
+        // 革命状態をこのラウンドの判定に適用
+        bool revolutionWasActive =
+            abilityManager != null &&
+            abilityManager.ShouldReverseHighLow;
+
+        if (revolutionWasActive)
         {
             correctPrediction =
                 correctPrediction == Prediction.High
@@ -382,27 +388,88 @@ public class HLManager : MonoBehaviour
 
         Debug.Log($"正解は：{correctPrediction}");
 
-        // Player1の判定
-        if (turnManager.Player1Prediction == correctPrediction)
+        // =========================
+        // PLAYER 1
+        // =========================
+
+        bool player1Correct =
+            turnManager.Player1Prediction == correctPrediction;
+
+        if (abilityManager != null &&
+            abilityManager.IsDoubleUpActive(1))
         {
-            scoreManager.AddPlayer1Score(1);
-            Debug.Log("Player1 正解！ +1ポイント");
+            if (player1Correct)
+            {
+                scoreManager.AddPlayer1Score(2);
+                Debug.Log("PLAYER 1 ダブルアップ成功！ +2ポイント");
+            }
+            else
+            {
+                scoreManager.AddPlayer1Score(-2);
+                Debug.Log("PLAYER 1 ダブルアップ失敗！ -2ポイント");
+            }
+
+            abilityManager.ClearDoubleUp(1);
         }
         else
         {
-            Debug.Log("Player1 不正解");
+            if (player1Correct)
+            {
+                scoreManager.AddPlayer1Score(1);
+                Debug.Log("PLAYER 1 正解！ +1ポイント");
+            }
+            else
+            {
+                Debug.Log("PLAYER 1 不正解");
+            }
         }
 
-        // Player2の判定
-        if (turnManager.Player2Prediction == correctPrediction)
+        // =========================
+        // PLAYER 2
+        // =========================
+
+        bool player2Correct =
+            turnManager.Player2Prediction == correctPrediction;
+
+        if (abilityManager != null &&
+            abilityManager.IsDoubleUpActive(2))
         {
-            scoreManager.AddPlayer2Score(1);
-            Debug.Log("Player2 正解！ +1ポイント");
+            if (player2Correct)
+            {
+                scoreManager.AddPlayer2Score(2);
+                Debug.Log("PLAYER 2 ダブルアップ成功！ +2ポイント");
+            }
+            else
+            {
+                scoreManager.AddPlayer2Score(-2);
+                Debug.Log("PLAYER 2 ダブルアップ失敗！ -2ポイント");
+            }
+
+            abilityManager.ClearDoubleUp(2);
         }
         else
         {
-            Debug.Log("Player2 不正解");
+            if (player2Correct)
+            {
+                scoreManager.AddPlayer2Score(1);
+                Debug.Log("PLAYER 2 正解！ +1ポイント");
+            }
+            else
+            {
+                Debug.Log("PLAYER 2 不正解");
+            }
         }
+
+        // =========================
+        // 2人分の判定が終わったので革命返しを反映
+        // =========================
+
+        if (abilityManager != null)
+        {
+            abilityManager.OnPredictionsResolved();
+        }
+
+        Debug.Log("2人分の得点計算が完了しました。");
     }
 
     // =========================
@@ -417,7 +484,6 @@ public class HLManager : MonoBehaviour
         bool currentRevolutionState =
             abilityManager.ShouldReverseHighLow;
 
-        // 初回または革命状態が変化したときだけ更新
         if (!revolutionStateInitialized ||
             lastRevolutionState != currentRevolutionState)
         {
@@ -446,12 +512,13 @@ public class HLManager : MonoBehaviour
     private void ResetSelection()
     {
         currentPrediction = Prediction.None;
+
         RefreshPredictionButtons();
     }
 
     private void UpdateRemainingCards()
     {
-        if (remainingCardsText != null)
+        if (remainingCardsText != null && deck != null)
         {
             remainingCardsText.text =
                 "残 : " + deck.RemainingCards + "枚";

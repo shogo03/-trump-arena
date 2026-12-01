@@ -866,12 +866,15 @@ public class BJdraw : MonoBehaviour
             player3UI.SetActive(GameSettings.IsActive[2]);
     }
 
- 
- // BET•ÏX
+
+    // BET•ÏX
 
     public void IncreaseBet1()
     {
         if (turnManager.GetCurrentTurn() != 1)
+            return;
+
+        if (betConfirmed1)
             return;
 
         moneyManager.IncreaseBet1();
@@ -880,6 +883,9 @@ public class BJdraw : MonoBehaviour
     public void DecreaseBet1()
     {
         if (turnManager.GetCurrentTurn() != 1)
+            return;
+
+        if (betConfirmed1)
             return;
 
         moneyManager.DecreaseBet1();
@@ -891,12 +897,18 @@ public class BJdraw : MonoBehaviour
         if (turnManager.GetCurrentTurn() != 2)
             return;
 
+        if (betConfirmed2)
+            return;
+
         moneyManager.IncreaseBet2();
     }
 
     public void DecreaseBet2()
     {
         if (turnManager.GetCurrentTurn() != 2)
+            return;
+
+        if (betConfirmed2)
             return;
 
         moneyManager.DecreaseBet2();
@@ -907,12 +919,18 @@ public class BJdraw : MonoBehaviour
         if (turnManager.GetCurrentTurn() != 3)
             return;
 
+        if (betConfirmed3)
+            return;
+
         moneyManager.IncreaseBet3();
     }
 
     public void DecreaseBet3()
     {
         if (turnManager.GetCurrentTurn() != 3)
+            return;
+
+        if (betConfirmed3)
             return;
 
         moneyManager.DecreaseBet3();

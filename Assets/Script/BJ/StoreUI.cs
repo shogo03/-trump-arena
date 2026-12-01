@@ -29,7 +29,12 @@ public class StoreUI : MonoBehaviour
 
         if (moneyManager == null)
         {
-            Debug.LogError("StoreUIのMoney Managerが設定されていません！");
+            moneyManager = MoneyManager.Instance;
+        }
+
+        if (moneyManager == null)
+        {
+            Debug.LogError("MoneyManagerが見つかりません！");
             return;
         }
 
@@ -48,6 +53,7 @@ public class StoreUI : MonoBehaviour
 
         if (abilityShopUI != null)
         {
+            abilityShopUI.moneyManager = moneyManager;
             abilityShopUI.UpdateShopImages();
         }
 
@@ -68,9 +74,9 @@ public class StoreUI : MonoBehaviour
     
 
 
-    // ストア表示
+        // ストア表示
 
-    storePanel.SetActive(true);
+        storePanel.SetActive(true);
 
 
         // ゲーム側UIを非表示

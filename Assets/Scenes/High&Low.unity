@@ -2643,8 +2643,11 @@ MonoBehaviour:
   player2DisruptButton: {fileID: 430047266}
   player1RevolutionButton: {fileID: 1917728376}
   player2RevolutionButton: {fileID: 432844601}
+  player1DoubleupButton: {fileID: 568661963}
+  player2DoubleupButton: {fileID: 264983729}
   maxUses: 2
   maxRevolutionUses: 2
+  maxDoubleUpUses: 3
   revolutionDuration: 10
 --- !u!1 &1822777678
 GameObject:
