@@ -2276,7 +2276,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &240753120
 MonoBehaviour:
@@ -5925,7 +5925,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &801258774
 MonoBehaviour:
@@ -5947,7 +5947,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u52DD\u3061\u91D1UP\uFF1A250\n\u52DD\u5229\u6642\u306B\u7372\u5F97\u3067\u304D\u308B\u30C1\u30C3\u30D7\u304C\u50CF\u304C\u3059\u308B\n\u8CFC\u5165\u3059\u308B\u307B\u3069\u7372\u5F97\u500D\u7387\u30A2\u30C3\u30D7\n"
+  m_text: "\u52DD\u3061\u91D1UP\uFF1A250\n\u52DD\u5229\u6642\u306B\u7372\u5F97\u3067\u304D\u308B\u30C1\u30C3\u30D7\u304C\u5897\u52A0\u3059\u308B\n\u8CFC\u5165\u3059\u308B\u307B\u3069\u7372\u5F97\u500D\u7387\u30A2\u30C3\u30D7\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1859d7d9cbd368247b1de26779abff00, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6349,7 +6349,7 @@ RectTransform:
   - {fileID: 1332336479}
   - {fileID: 881600159}
   - {fileID: 1248416942}
-  m_Father: {fileID: 1627263071}
+  m_Father: {fileID: 1592077957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -6828,7 +6828,7 @@ RectTransform:
   m_Children:
   - {fileID: 769685965}
   - {fileID: 514365903}
-  m_Father: {fileID: 1627263071}
+  m_Father: {fileID: 1592077957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -6870,7 +6870,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &954919821
 MonoBehaviour:
@@ -7658,7 +7658,7 @@ RectTransform:
   - {fileID: 1551757536}
   - {fileID: 1563369220}
   - {fileID: 146956372}
-  m_Father: {fileID: 1627263071}
+  m_Father: {fileID: 1592077957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -8552,7 +8552,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1397268222
 MonoBehaviour:
@@ -9453,6 +9453,8 @@ RectTransform:
   - {fileID: 232088100}
   - {fileID: 1409766677}
   - {fileID: 1975176048}
+  - {fileID: 752091013}
+  - {fileID: 1506497573}
   m_Father: {fileID: 1991516802}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -9750,7 +9752,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1577387975
 MonoBehaviour:
@@ -10038,13 +10040,11 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1111751263}
   - {fileID: 1783190247}
   - {fileID: 943138598}
   - {fileID: 1669363366}
   - {fileID: 1172961940}
   - {fileID: 849085980}
-  - {fileID: 1310894546}
   m_Father: {fileID: 1991516802}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1627263070
@@ -10074,13 +10074,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1111751263}
-  - {fileID: 1783190247}
-  - {fileID: 943138598}
-  - {fileID: 1669363366}
-  - {fileID: 1172961940}
-  - {fileID: 849085980}
+  m_Children: []
   m_Father: {fileID: 1991516802}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -10385,7 +10379,7 @@ RectTransform:
   - {fileID: 1004162738}
   - {fileID: 545350155}
   - {fileID: 782490545}
-  m_Father: {fileID: 1627263071}
+  m_Father: {fileID: 1592077957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -10668,7 +10662,7 @@ RectTransform:
   m_Children:
   - {fileID: 1872537317}
   - {fileID: 115007305}
-  m_Father: {fileID: 1627263071}
+  m_Father: {fileID: 1592077957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -10710,7 +10704,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1838663261
 MonoBehaviour:
@@ -11809,6 +11803,7 @@ RectTransform:
   - {fileID: 1627263071}
   - {fileID: 668462278}
   - {fileID: 1534051481}
+  - {fileID: 1592077957}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -12095,6 +12090,7 @@ MonoBehaviour:
   moneyManager: {fileID: 93316395}
   bjDealer: {fileID: 1892295526}
   bjResult: {fileID: 391183721}
+  dealerInfoText: {fileID: 0}
   cardSize: {x: 160, y: 180}
   roundText: {fileID: 1983398139}
   gameEndText: {fileID: 0}
@@ -12917,4 +12913,3 @@ SceneRoots:
   - {fileID: 170544960}
   - {fileID: 142375926}
   - {fileID: 2136324182}
-  - {fileID: 1592077957}
