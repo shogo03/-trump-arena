@@ -4,6 +4,7 @@ using TMPro;
 public class MoneyManager : MonoBehaviour
 {
     private static MoneyManager instance;
+    public static MoneyManager Instance => instance;
     public BJAbilityManager abilityManager;
     public AbilityShopUI abilityShopUI;
     // 所持金
@@ -355,6 +356,8 @@ public class MoneyManager : MonoBehaviour
 
     public void BuyBetUp()
     {
+        Debug.Log("BuyBetUpが呼ばれました！");
+
         int price = 100;
         int player = currentShopPlayer;
 
