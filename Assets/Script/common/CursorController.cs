@@ -33,7 +33,7 @@ public class CursorController : MonoBehaviour
         if (canvas != null)
             canvasRect = canvas.transform as RectTransform;
 
-        bjDraw = FindObjectOfType<BJdraw>();
+        bjDraw = FindAnyObjectByType<BJdraw>();
     }
 
     public void SetGamepadIndex(int index)
