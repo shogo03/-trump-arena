@@ -104,6 +104,68 @@ public class MemoryBurstCardManager : MonoBehaviour
         }
 
         Debug.Log($"{cards.Count}枚のカードを配置しました。");
+
+        GridLayoutGroup grid = cardArea.GetComponent<GridLayoutGroup>();
+
+        if (grid != null)
+        {
+            int columnCount = 6;
+
+            switch (cardCount)
+            {
+                case 4:
+                    columnCount = 2;
+                    break;
+                case 6:
+                    columnCount = 3;
+                    break;
+                case 12:
+                    columnCount = 4;
+                    break;
+                case 16:
+                    columnCount = 4;
+                    break;
+                case 18:
+                    columnCount = 6;
+                    break;
+                case 20:
+                    columnCount = 5;
+                    break;
+                case 24:
+                    columnCount = 6;
+                    break;
+            }
+
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = columnCount;
+            grid.childAlignment = TextAnchor.MiddleCenter;
+
+            // カードサイズ調整
+            switch (cardCount)
+            {
+                case 4:
+                    grid.cellSize = new Vector2(160, 220);
+                    break;
+                case 6:
+                    grid.cellSize = new Vector2(140, 190);
+                    break;
+                case 12:
+                    grid.cellSize = new Vector2(110, 155);
+                    break;
+                case 16:
+                    grid.cellSize = new Vector2(100, 140);
+                    break;
+                case 18:
+                    grid.cellSize = new Vector2(95, 135);
+                    break;
+                case 20:
+                    grid.cellSize = new Vector2(90, 125);
+                    break;
+                case 24:
+                    grid.cellSize = new Vector2(85, 120);
+                    break;
+            }
+        }
     }
 
     // =================================
