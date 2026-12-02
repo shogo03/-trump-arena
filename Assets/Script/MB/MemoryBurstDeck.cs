@@ -4,78 +4,145 @@ using UnityEngine;
 
 public class MemoryBurstDeck : MonoBehaviour
 {
-    [Header("メモリーバースト用カード画像（24枚）")]
-    [SerializeField] private Sprite[] cardImages = new Sprite[24];
+    [Header("スペードのカード画像")]
+    [SerializeField] private Sprite[] spadeCards;
 
-    private readonly List<Card> cards = new List<Card>();
+    [Header("ハートのカード画像")]
+    [SerializeField] private Sprite[] heartCards;
 
-    // 山札を初期化する
-    public void Initialize()
+    [Header("ダイヤのカード画像")]
+    [SerializeField] private Sprite[] diamondCards;
+
+    [Header("クラブのカード画像")]
+    [SerializeField] private Sprite[] clubCards;
+
+    private readonly List<Card> availableCards = new();
+    private readonly List<Card> cards = new();
+
+    public int TotalCardCount => cards.Count;
+
+    public bool Initialize(int requestedCardCount)
     {
+        availableCards.Clear();
         cards.Clear();
 
-        if (cardImages == null || cardImages.Length != 24)
+        if (requestedCardCount < 2 || requestedCardCount % 2 != 0)
         {
-            Debug.LogError("カード画像を24枚設定してください。", this);
-            return;
+            Debug.LogError("カード枚数は2以上の偶数にしてください。");
+            return false;
         }
 
-        for (int i = 0; i < cardImages.Length; i++)
+        if (!AddCards(spadeCards, Suit.Spade) ||
+            !AddCards(heartCards, Suit.Heart) ||
+            !AddCards(diamondCards, Suit.Diamond) ||
+            !AddCards(clubCards, Suit.Club))
         {
-            if (cardImages[i] == null)
-            {
-                Debug.LogError($"カード画像 Element {i} が未設定です。", this);
-                return;
-            }
-
-            // 同じ画像がすでに登録されていないか確認
-            for (int j = 0; j < i; j++)
-            {
-                if (cardImages[i] == cardImages[j])
-                {
-                    Debug.LogError(
-                        $"同じカード画像が重複しています：Element {i} と Element {j}",
-                        this
-                    );
-                    return;
-                }
-            }
-
-            // 最初の12枚はハート、後半の12枚はスペード
-            Suit suit = (Suit)(i / 12);
-            int number = (i % 12) + 1;
-
-            cards.Add(new Card(suit, number, cardImages[i]));
+            availableCards.Clear();
+            return false;
         }
 
-        Shuffle();
+        // 同じ数字のカードが2枚以上必要
+        Dictionary<int, int> numberCounts = new();
 
-        Debug.Log($"メモリーバースト用デッキを作成：{cards.Count}枚", this);
+        foreach (Card card in availableCards)
+        {
+            if (!numberCounts.ContainsKey(card.number))
+                numberCounts[card.number] = 0;
+
+            numberCounts[card.number]++;
+        }
+
+        List<int> pairNumbers = new();
+
+        foreach (var item in numberCounts)
+        {
+            if (item.Value >= 2)
+                pairNumbers.Add(item.Key);
+        }
+
+        int requiredPairs = requestedCardCount / 2;
+
+        if (pairNumbers.Count < requiredPairs)
+        {
+            Debug.LogError(
+                $"ペア数が足りません。必要：{requiredPairs}ペア / 作成可能：{pairNumbers.Count}ペア"
+            );
+            return false;
+        }
+
+        // ペアにする数字をシャッフル
+        Shuffle(pairNumbers);
+
+        // 選んだ数字から異なるマークのカードを2枚ずつ選択
+        for (int i = 0; i < requiredPairs; i++)
+        {
+            int number = pairNumbers[i];
+
+            List<Card> candidates = availableCards.FindAll(
+                card => card.number == number
+            );
+
+            Shuffle(candidates);
+
+            cards.Add(candidates[0]);
+            cards.Add(candidates[1]);
+        }
+
+        // 完成したカードをシャッフル
+        Shuffle(cards);
+
+        Debug.Log(
+            $"デッキ作成完了：{cards.Count}枚（{requiredPairs}ペア）"
+        );
+
+        return true;
     }
 
-    // シャッフル
-    private void Shuffle()
+    private bool AddCards(Sprite[] images, Suit suit)
     {
-        for (int i = 0; i < cards.Count; i++)
+        if (images == null)
+            return true;
+
+        for (int i = 0; i < images.Length; i++)
         {
-            int randomIndex = Random.Range(i, cards.Count);
-            (cards[i], cards[randomIndex]) = (cards[randomIndex], cards[i]);
+            if (images[i] == null)
+            {
+                Debug.LogError($"{suit} の Element {i} が未設定です。");
+                return false;
+            }
+
+            int number = i + 1;
+
+            availableCards.Add(
+                new Card(suit, number, images[i])
+            );
+        }
+
+        return true;
+    }
+
+    private void Shuffle<T>(List<T> target)
+    {
+        for (int i = target.Count - 1; i > 0; i--)
+        {
+            int randomIndex = Random.Range(0, i + 1);
+
+            (target[i], target[randomIndex]) =
+                (target[randomIndex], target[i]);
         }
     }
 
-    // 山札から1枚引く
     public Card DrawCard()
     {
         if (cards.Count == 0)
         {
-            Debug.LogError("山札が空です。Initialize() を確認してください。", this);
+            Debug.LogError("山札が空です。");
             return null;
         }
 
         Card card = cards[0];
         cards.RemoveAt(0);
+
         return card;
     }
-
-
 }
