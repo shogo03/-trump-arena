@@ -472,7 +472,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 67, y: -68}
+  m_AnchoredPosition: {x: 0, y: -68}
   m_SizeDelta: {x: 650, y: 590}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &78408870
@@ -1862,7 +1862,7 @@ MonoBehaviour:
   cardPrefab: {fileID: 8356994227912987825, guid: adf4c390e25c46248a2692b5b92b8433, type: 3}
   backImage: {fileID: 6785808537490883368, guid: e1f3e3c372788cb499b4dc9bc126a335, type: 3}
   cardArea: {fileID: 78408869}
-  cardCount: 16
+  cardCount: 24
   flipBackDelay: 1
   matchedDisplayTime: 1
   gatherDuration: 0.4
