@@ -867,6 +867,31 @@ public class BJdraw : MonoBehaviour
     }
 
 
+    public void ChangeBetCurrentPlayer(int amount)
+    {
+        int player = turnManager.GetCurrentTurn();
+
+        if (player == 1)
+        {
+            if (betConfirmed1) return;
+        }
+        else if (player == 2)
+        {
+            if (betConfirmed2) return;
+        }
+        else if (player == 3)
+        {
+            if (betConfirmed3) return;
+        }
+        else
+        {
+            return;
+        }
+
+        moneyManager.ChangeBet(player, amount);
+    }
+
+
     // BET•ÏX
 
     public void IncreaseBet1()
