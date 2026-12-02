@@ -253,7 +253,7 @@ public class HighLowAbilityManager : MonoBehaviour
         Debug.Log($"PLAYER {targetPlayer} の {randomPrediction} を禁止！");
         Debug.Log($"妨害残り回数：{maxUses - useCounts[index]}");
 
-        FindFirstObjectByType<HLManager>()?.RefreshPredictionButtons();
+        FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
     }
 
     public bool IsPredictionBlocked(
@@ -280,7 +280,7 @@ public class HighLowAbilityManager : MonoBehaviour
 
         RefreshAbilityButtons();
 
-        FindFirstObjectByType<HLManager>()?.RefreshPredictionButtons();
+        FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
 
         Debug.Log($"PLAYER {playerNumber} の妨害解除！");
     }
@@ -346,7 +346,7 @@ public class HighLowAbilityManager : MonoBehaviour
         Debug.Log($"革命残りターン：{revolutionRemainingTurns}");
         Debug.Log($"革命残り使用回数：{maxRevolutionUses - revolutionUseCounts[index]}");
 
-        FindFirstObjectByType<HLManager>()?.RefreshPredictionButtons();
+        FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
     }
 
     // =========================
@@ -387,7 +387,7 @@ public class HighLowAbilityManager : MonoBehaviour
 
         RefreshAbilityButtons();
 
-        FindFirstObjectByType<HLManager>()?.RefreshPredictionButtons();
+        FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
     }
 
     // =========================
