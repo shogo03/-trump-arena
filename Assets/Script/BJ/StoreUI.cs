@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 
 public class StoreUI : MonoBehaviour
 {
@@ -16,6 +18,42 @@ public class StoreUI : MonoBehaviour
     public GameObject moneyText2;
     public GameObject moneyText3;
 
+    // 能力購入ボタンを再接続
+    void BindAbilityButtons()
+    {
+        BindButton("ability1", moneyManager.BuyBetUp);
+        BindButton("ability2", moneyManager.BuyWinUp);
+        BindButton("ability3", moneyManager.BuyBustGuard);
+        BindButton("ability4", moneyManager.BuyRedraw);
+        BindButton("ability5", moneyManager.BuyForceRedraw);
+        BindButton("ability6", moneyManager.BuyDealerInfo);
+    }
+
+    // ボタンの接続処理
+    void BindButton(string buttonName, UnityEngine.Events.UnityAction action)
+    {
+        Transform target = storePanel.transform.Find(buttonName);
+
+        if (target == null)
+        {
+            Debug.LogError(buttonName + " が見つかりません！");
+            return;
+        }
+
+        Button button = target.GetComponentInChildren<Button>(true);
+
+        if (button == null)
+        {
+            Debug.LogError(buttonName + " にButtonがありません！");
+            return;
+        }
+
+        // 古いイベントをすべて解除して再登録
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(action);
+
+        Debug.Log(buttonName + " の再接続成功！");
+    }
 
     public void OpenStore()
     {
@@ -50,6 +88,27 @@ public class StoreUI : MonoBehaviour
 
         // ★現在ターンのプレイヤーをショップ利用者にする
         moneyManager.SetShopPlayer(player);
+
+        // シーン読み込み後のUI参照を再設定
+        moneyManager.moneyText1 = moneyText1 != null
+            ? moneyText1.GetComponentInChildren<TMP_Text>(true) : null;
+
+        moneyManager.moneyText2 = moneyText2 != null
+            ? moneyText2.GetComponentInChildren<TMP_Text>(true) : null;
+
+        moneyManager.moneyText3 = moneyText3 != null
+            ? moneyText3.GetComponentInChildren<TMP_Text>(true) : null;
+
+        // 能力ショップの参照も再設定
+        moneyManager.abilityShopUI = abilityShopUI;
+        moneyManager.abilityManager = abilityManager;
+
+        if (abilityShopUI != null)
+        {
+            abilityShopUI.moneyManager = moneyManager;
+        }
+
+        BindAbilityButtons();
 
         if (abilityShopUI != null)
         {

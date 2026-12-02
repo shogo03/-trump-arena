@@ -26,6 +26,9 @@ public class MemoryBurstCardView : MonoBehaviour, IPointerClickHandler
     private Coroutine glowCoroutine;
 
     public int Number => cardData != null ? cardData.number : -1;
+
+    public Suit Suit => cardData != null ? cardData.suit : default;
+
     public bool IsRevealed => isRevealed;
     public bool IsMatched => isMatched;
 

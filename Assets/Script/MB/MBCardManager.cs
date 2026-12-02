@@ -71,7 +71,8 @@ public class MemoryBurstCardManager : MonoBehaviour
 
         layoutGroup = cardArea.GetComponent<LayoutGroup>();
 
-        deck.Initialize();
+        if (!deck.Initialize(cardCount))
+            return;
 
         foreach (Transform child in cardArea)
             Destroy(child.gameObject);
@@ -92,7 +93,7 @@ public class MemoryBurstCardManager : MonoBehaviour
             if (card == null)
             {
                 Debug.LogError($"カードを取得できませんでした：{i}");
-                break;
+                return;
             }
 
             MemoryBurstCardView view = Instantiate(cardPrefab, cardArea);
@@ -103,6 +104,68 @@ public class MemoryBurstCardManager : MonoBehaviour
         }
 
         Debug.Log($"{cards.Count}枚のカードを配置しました。");
+
+        GridLayoutGroup grid = cardArea.GetComponent<GridLayoutGroup>();
+
+        if (grid != null)
+        {
+            int columnCount = 6;
+
+            switch (cardCount)
+            {
+                case 4:
+                    columnCount = 2;
+                    break;
+                case 6:
+                    columnCount = 3;
+                    break;
+                case 12:
+                    columnCount = 4;
+                    break;
+                case 16:
+                    columnCount = 4;
+                    break;
+                case 18:
+                    columnCount = 6;
+                    break;
+                case 20:
+                    columnCount = 5;
+                    break;
+                case 24:
+                    columnCount = 6;
+                    break;
+            }
+
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = columnCount;
+            grid.childAlignment = TextAnchor.MiddleCenter;
+
+            // カードサイズ調整
+            switch (cardCount)
+            {
+                case 4:
+                    grid.cellSize = new Vector2(160, 220);
+                    break;
+                case 6:
+                    grid.cellSize = new Vector2(140, 190);
+                    break;
+                case 12:
+                    grid.cellSize = new Vector2(110, 155);
+                    break;
+                case 16:
+                    grid.cellSize = new Vector2(100, 140);
+                    break;
+                case 18:
+                    grid.cellSize = new Vector2(95, 135);
+                    break;
+                case 20:
+                    grid.cellSize = new Vector2(90, 125);
+                    break;
+                case 24:
+                    grid.cellSize = new Vector2(85, 120);
+                    break;
+            }
+        }
     }
 
     // =================================
@@ -143,6 +206,7 @@ public class MemoryBurstCardManager : MonoBehaviour
     {
         isChecking = true;
 
+        // マークに関係なく数字が同じならペア
         if (firstCard.Number == secondCard.Number)
         {
             yield return new WaitForSeconds(matchedDisplayTime);
@@ -220,7 +284,6 @@ public class MemoryBurstCardManager : MonoBehaviour
 
         OnCardClicked(selectedCard);
 
-        // 選ばれたカードを発光
         selectedCard.PlayGlow();
 
         return true;
@@ -257,9 +320,7 @@ public class MemoryBurstCardManager : MonoBehaviour
         List<Transform> currentOrder = new();
 
         foreach (Transform child in cardArea)
-        {
             currentOrder.Add(child);
-        }
 
         List<int> shufflePositions = new();
         List<Transform> shuffleCards = new();
@@ -309,11 +370,9 @@ public class MemoryBurstCardManager : MonoBehaviour
             yield break;
         }
 
-        // レイアウトを停止
         if (layoutGroup != null)
             layoutGroup.enabled = false;
 
-        // Fisher-Yatesでシャッフル
         for (int i = shuffleCards.Count - 1; i > 0; i--)
         {
             int randomIndex = UnityEngine.Random.Range(0, i + 1);
@@ -323,23 +382,17 @@ public class MemoryBurstCardManager : MonoBehaviour
             shuffleCards[randomIndex] = temp;
         }
 
-        // シャッフル対象の位置だけを入れ替える
         List<Transform> allChildren = new();
 
         foreach (Transform child in cardArea)
             allChildren.Add(child);
 
         for (int i = 0; i < shufflePositions.Count; i++)
-        {
             allChildren[shufflePositions[i]] = shuffleCards[i];
-        }
 
         for (int i = 0; i < allChildren.Count; i++)
-        {
             allChildren[i].SetSiblingIndex(i);
-        }
 
-        // レイアウトを一度更新して移動先を取得
         if (layoutGroup != null)
         {
             layoutGroup.enabled = true;
@@ -348,13 +401,11 @@ public class MemoryBurstCardManager : MonoBehaviour
         }
 
         Vector2[] targetPositions = new Vector2[shuffleCards.Count];
-
         Vector2 centerPosition = Vector2.zero;
 
         for (int i = 0; i < shuffleCards.Count; i++)
         {
-            RectTransform rect =
-                shuffleCards[i] as RectTransform;
+            RectTransform rect = shuffleCards[i] as RectTransform;
 
             targetPositions[i] = rect.anchoredPosition;
             centerPosition += targetPositions[i];
@@ -362,17 +413,11 @@ public class MemoryBurstCardManager : MonoBehaviour
 
         centerPosition /= shuffleCards.Count;
 
-        // =================================
-        // 中央に集める
-        // =================================
-
         Vector2[] startPositions = new Vector2[shuffleCards.Count];
 
         for (int i = 0; i < shuffleCards.Count; i++)
         {
-            RectTransform rect =
-                shuffleCards[i] as RectTransform;
-
+            RectTransform rect = shuffleCards[i] as RectTransform;
             startPositions[i] = rect.anchoredPosition;
         }
 
@@ -387,8 +432,7 @@ public class MemoryBurstCardManager : MonoBehaviour
 
             for (int i = 0; i < shuffleCards.Count; i++)
             {
-                RectTransform rect =
-                    shuffleCards[i] as RectTransform;
+                RectTransform rect = shuffleCards[i] as RectTransform;
 
                 rect.anchoredPosition =
                     Vector2.Lerp(startPositions[i], centerPosition, t);
@@ -399,18 +443,11 @@ public class MemoryBurstCardManager : MonoBehaviour
 
         for (int i = 0; i < shuffleCards.Count; i++)
         {
-            RectTransform rect =
-                shuffleCards[i] as RectTransform;
-
+            RectTransform rect = shuffleCards[i] as RectTransform;
             rect.anchoredPosition = centerPosition;
         }
 
-        // 中央で少し待つ
         yield return new WaitForSeconds(centerWaitTime);
-
-        // =================================
-        // 散らばる
-        // =================================
 
         elapsed = 0f;
 
@@ -423,8 +460,7 @@ public class MemoryBurstCardManager : MonoBehaviour
 
             for (int i = 0; i < shuffleCards.Count; i++)
             {
-                RectTransform rect =
-                    shuffleCards[i] as RectTransform;
+                RectTransform rect = shuffleCards[i] as RectTransform;
 
                 rect.anchoredPosition =
                     Vector2.Lerp(centerPosition, targetPositions[i], t);
@@ -435,13 +471,10 @@ public class MemoryBurstCardManager : MonoBehaviour
 
         for (int i = 0; i < shuffleCards.Count; i++)
         {
-            RectTransform rect =
-                shuffleCards[i] as RectTransform;
-
+            RectTransform rect = shuffleCards[i] as RectTransform;
             rect.anchoredPosition = targetPositions[i];
         }
 
-        // レイアウトを復帰
         if (layoutGroup != null)
         {
             layoutGroup.enabled = true;

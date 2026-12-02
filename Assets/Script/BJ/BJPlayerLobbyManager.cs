@@ -8,13 +8,10 @@ public class BJPlayerLobbyManager : MonoBehaviour
 {
     [Header("2P～3Pの選択ボタン")]
     [SerializeField] private Button[] playerButtons;
-    [SerializeField] private Button[] cpuButtons;
 
     [Header("2P～3Pの表示テキスト")]
     [SerializeField] private TextMeshProUGUI[] slotTexts;
 
-    [Header("CPUごとの難易度Dropdown")]
-    [SerializeField] private TMP_Dropdown[] cpuLevelDropdowns;
 
     [Header("人数表示")]
     [SerializeField] private TextMeshProUGUI playerCountText;
@@ -25,8 +22,6 @@ public class BJPlayerLobbyManager : MonoBehaviour
     [Header("人間プレイヤー画像")]
     [SerializeField] private Sprite[] characterSprites;
 
-    [Header("CPUロボット画像")]
-    [SerializeField] private Sprite[] cpuSprites;
 
     [Header("2P～3Pの解除ボタン")]
     [SerializeField] private Button[] deselectButtons;
@@ -55,30 +50,10 @@ public class BJPlayerLobbyManager : MonoBehaviour
                 () => SelectPlayer(slot)
             );
 
-            cpuButtons[i].onClick.AddListener(
-                () => SelectCPU(slot)
-            );
-
             deselectButtons[i].onClick.AddListener(
                 () => DeselectPlayer(slot)
             );
 
-            // 難易度Dropdownの初期設定
-            if (cpuLevelDropdowns[i] != null)
-            {
-                cpuLevelDropdowns[i].ClearOptions();
-                cpuLevelDropdowns[i].AddOptions(
-                    new System.Collections.Generic.List<string>
-                    {
-                        "Easy",
-                        "Normal",
-                        "Hard"
-                    }
-                );
-
-                cpuLevelDropdowns[i].value = 1;
-                cpuLevelDropdowns[i].gameObject.SetActive(false);
-            }
         }
 
         // 開始ボタンの登録
@@ -164,9 +139,6 @@ public class BJPlayerLobbyManager : MonoBehaviour
                 if (playerButtons[index] != null)
                     playerButtons[index].gameObject.SetActive(!isSelected[i]);
 
-                if (cpuButtons[index] != null)
-                    cpuButtons[index].gameObject.SetActive(!isSelected[i]);
-
                 // 解除ボタン
                 if (deselectButtons[index] != null)
                     deselectButtons[index].gameObject.SetActive(isSelected[i]);
@@ -182,32 +154,17 @@ public class BJPlayerLobbyManager : MonoBehaviour
 
                     if (isSelected[i])
                     {
-                        if (isCPU[i])
-                        {
-                            if (cpuSprites != null &&
-                                i < cpuSprites.Length)
-                            {
-                                image.sprite = cpuSprites[i];
-                            }
-                        }
-                        else
-                        {
-                            if (characterSprites != null &&
-                                i < characterSprites.Length)
-                            {
-                                image.sprite = characterSprites[i];
-                            }
-                        }
+ 
+                        
+                         if (characterSprites != null &&
+                            i < characterSprites.Length)
+                         {
+                            image.sprite = characterSprites[i];
+                         }
+                        
                     }
                 }
 
-                // CPU難易度
-                if (cpuLevelDropdowns[index] != null)
-                {
-                    cpuLevelDropdowns[index].gameObject.SetActive(
-                        isSelected[i] && isCPU[i]
-                    );
-                }
             }
         }
 
@@ -246,15 +203,6 @@ public class BJPlayerLobbyManager : MonoBehaviour
     // ゲーム開始
     public void StartGame()
     {
-        for (int i = 1; i < 3; i++)
-        {
-            if (isCPU[i] && cpuLevelDropdowns[i - 1] != null)
-            {
-                GameSettings.CPULevels[i] =
-                    cpuLevelDropdowns[i - 1].value + 1;
-            }
-        }
-
         SceneManager.LoadScene("blackjack");
     }
 

@@ -296,6 +296,23 @@ public class MoneyManager : MonoBehaviour
 
         UpdateUI();
     }
+
+
+    public void ChangeBet(int player, int amount)
+    {
+        int limit = GetBetLimit(player);
+
+        if (player == 1)
+            bet1 = Mathf.Clamp(bet1 + amount, 0, limit);
+        else if (player == 2)
+            bet2 = Mathf.Clamp(bet2 + amount, 0, limit);
+        else if (player == 3)
+            bet3 = Mathf.Clamp(bet3 + amount, 0, limit);
+
+        UpdateUI();
+    }
+
+
     // UI更新
 
     void UpdateUI()
