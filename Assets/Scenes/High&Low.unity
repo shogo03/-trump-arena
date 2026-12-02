@@ -2578,7 +2578,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HighLowTimerManager
   timerText: {fileID: 1822777679}
-  gameTimeLimit: 150
+  gameTimeLimit: 5
 --- !u!4 &1690278762
 Transform:
   m_ObjectHideFlags: 0
@@ -3009,6 +3009,7 @@ MonoBehaviour:
   timerManager: {fileID: 1690278761}
   remainingCardsText: {fileID: 411887651}
   uiManager: {fileID: 1846628947}
+  resultSceneName: HLResult
 --- !u!1 &1942277326
 GameObject:
   m_ObjectHideFlags: 0

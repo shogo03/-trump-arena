@@ -1,8 +1,10 @@
 
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class HLManager : MonoBehaviour
 {
@@ -36,6 +38,9 @@ public class HLManager : MonoBehaviour
     [Header("UI管理")]
     [SerializeField] private HLUIManager uiManager;
 
+    [Header("リザルト")]
+    [SerializeField] private string resultSceneName = "HLResult";
+
     public enum Prediction
     {
         None,
@@ -55,6 +60,9 @@ public class HLManager : MonoBehaviour
     private bool lastRevolutionState;
     private bool revolutionStateInitialized = false;
 
+    // ゲーム終了管理
+    private bool gameEnded = false;
+
     private void Start()
     {
         if (highButton != null)
@@ -62,6 +70,10 @@ public class HLManager : MonoBehaviour
 
         if (lowButton != null)
             lowButton.onClick.AddListener(OnLowButtonClicked);
+
+        // タイマー終了イベント登録
+        if (timerManager != null)
+            timerManager.OnTimeUp += FinishGame;
 
         StartGame();
     }
@@ -78,6 +90,9 @@ public class HLManager : MonoBehaviour
 
         if (lowButton != null)
             lowButton.onClick.RemoveListener(OnLowButtonClicked);
+
+        if (timerManager != null)
+            timerManager.OnTimeUp -= FinishGame;
     }
 
     // =========================
@@ -86,6 +101,8 @@ public class HLManager : MonoBehaviour
 
     public void StartGame()
     {
+        gameEnded = false;
+
         if (deck == null || turnManager == null ||
             scoreManager == null || timerManager == null)
         {
@@ -122,7 +139,10 @@ public class HLManager : MonoBehaviour
         UpdateRemainingCards();
 
         if (currentCard == null)
+        {
+            FinishGame();
             return;
+        }
 
         DisplayCard(currentCard);
 
@@ -206,6 +226,7 @@ public class HLManager : MonoBehaviour
             : null;
 
         bool canSelect =
+            !gameEnded &&
             cardView != null &&
             !cardView.IsFlipping &&
             currentPrediction == Prediction.None;
@@ -250,6 +271,9 @@ public class HLManager : MonoBehaviour
 
     private void SelectPrediction(Prediction prediction)
     {
+        if (gameEnded)
+            return;
+
         HighLowCardView cardView =
             currentCardObject != null
             ? currentCardObject.GetComponent<HighLowCardView>()
@@ -296,6 +320,9 @@ public class HLManager : MonoBehaviour
 
             ShowNextCard();
 
+            if (gameEnded)
+                return;
+
             turnManager.NextRound();
 
             ResetSelection();
@@ -324,12 +351,7 @@ public class HLManager : MonoBehaviour
         {
             Debug.Log("デッキがなくなりました");
 
-            if (highButton != null)
-                highButton.interactable = false;
-
-            if (lowButton != null)
-                lowButton.interactable = false;
-
+            FinishGame();
             return;
         }
 
@@ -371,7 +393,7 @@ public class HLManager : MonoBehaviour
                 : Prediction.Low;
         }
 
-        // 革命状態をこのラウンドの判定に適用
+        // 革命状態を判定
         bool revolutionWasActive =
             abilityManager != null &&
             abilityManager.ShouldReverseHighLow;
@@ -388,10 +410,7 @@ public class HLManager : MonoBehaviour
 
         Debug.Log($"正解は：{correctPrediction}");
 
-        // =========================
         // PLAYER 1
-        // =========================
-
         bool player1Correct =
             turnManager.Player1Prediction == correctPrediction;
 
@@ -424,10 +443,7 @@ public class HLManager : MonoBehaviour
             }
         }
 
-        // =========================
         // PLAYER 2
-        // =========================
-
         bool player2Correct =
             turnManager.Player2Prediction == correctPrediction;
 
@@ -460,10 +476,7 @@ public class HLManager : MonoBehaviour
             }
         }
 
-        // =========================
-        // 2人分の判定が終わったので革命返しを反映
-        // =========================
-
+        // 革命返しを反映
         if (abilityManager != null)
         {
             abilityManager.OnPredictionsResolved();
@@ -503,6 +516,65 @@ public class HLManager : MonoBehaviour
                 Debug.Log("革命終了！背景を通常色に戻しました");
             }
         }
+    }
+
+    // =========================
+    // ゲーム終了・リザルト
+    // =========================
+
+    private void FinishGame()
+    {
+        // 二重実行防止
+        if (gameEnded)
+            return;
+
+        gameEnded = true;
+
+        Debug.Log("ゲーム終了！リザルト画面へ移動します");
+
+        // タイマー停止
+        if (timerManager != null)
+            timerManager.StopTimer();
+
+        // ボタン無効化
+        if (highButton != null)
+            highButton.interactable = false;
+
+        if (lowButton != null)
+            lowButton.interactable = false;
+
+        // 最終スコア取得
+        int player1Score = scoreManager.Player1Score;
+        int player2Score = scoreManager.Player2Score;
+
+        // 結果データ保存
+        GameResultData.PlayerCount = 2;
+
+        GameResultData.Scores = new int[]
+        {
+            player1Score,
+            player2Score
+        };
+
+        // 勝者判定
+        if (player1Score > player2Score)
+        {
+            GameResultData.Winners = new int[] { 1 };
+        }
+        else if (player2Score > player1Score)
+        {
+            GameResultData.Winners = new int[] { 2 };
+        }
+        else
+        {
+            GameResultData.Winners = new int[] { 1, 2 };
+        }
+
+        Debug.Log($"P1最終スコア：{player1Score}");
+        Debug.Log($"P2最終スコア：{player2Score}");
+
+        // リザルトシーンへ移動
+        SceneManager.LoadScene(resultSceneName);
     }
 
     // =========================
