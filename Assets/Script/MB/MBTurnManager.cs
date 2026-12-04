@@ -2,6 +2,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class MemoryBurstTurnManager : MonoBehaviour
 {
@@ -26,10 +27,13 @@ public class MemoryBurstTurnManager : MonoBehaviour
     private bool isGameOver;
     private bool skipNextTurn;
 
-    public bool IsGameOver => isGameOver;
+    // Bボタンによるスキップが可能か
+    private bool canSkipTurn;
 
+    public bool IsGameOver => isGameOver;
     public int CurrentPlayer => currentPlayer;
     public float RemainingTurnTime => remainingTurnTime;
+    public bool CanSkipTurn => canSkipTurn;
 
     public bool IsCurrentPlayerCPU
     {
@@ -47,8 +51,6 @@ public class MemoryBurstTurnManager : MonoBehaviour
 
     public event Action<int> OnTurnChanged;
     public event Action OnTurnTimeout;
-
-    // スキップされたプレイヤーを通知
     public event Action<int> OnPlayerSkipped;
 
     // =================================
@@ -59,18 +61,62 @@ public class MemoryBurstTurnManager : MonoBehaviour
     {
         currentPlayer = 1;
         remainingTurnTime = turnTimeLimit;
+
         isGameOver = false;
         skipNextTurn = false;
+        canSkipTurn = false;
 
         UpdateUI();
 
         if (cursorManager != null)
-        {
             cursorManager.SetCurrentTurn(currentPlayer);
-        }
 
         Debug.Log($"参加人数：{count}");
         Debug.Log($"最初のターン：プレイヤー{currentPlayer}");
+    }
+
+    // =================================
+    // Bボタン入力
+    // =================================
+
+    private void Update()
+    {
+        if (isGameOver || !canSkipTurn)
+            return;
+
+        // CPUのターンでは操作させない
+        if (IsCurrentPlayerCPU)
+            return;
+
+        int gamepadIndex = currentPlayer - 1;
+
+        if (Gamepad.all.Count <= gamepadIndex)
+            return;
+
+        Gamepad gamepad = Gamepad.all[gamepadIndex];
+
+        if (gamepad != null &&
+            gamepad.buttonEast.wasPressedThisFrame)
+        {
+            Debug.Log($"プレイヤー{currentPlayer}がBボタンでターンスキップ");
+
+            EndTurn();
+        }
+    }
+
+    // =================================
+    // スキップ可能状態の設定
+    // =================================
+
+    public void SetSkipAvailable(bool available)
+    {
+        canSkipTurn = available;
+
+        Debug.Log(
+            available
+            ? "ターンスキップが可能になりました"
+            : "ターンスキップができなくなりました"
+        );
     }
 
     // =================================
@@ -88,6 +134,8 @@ public class MemoryBurstTurnManager : MonoBehaviour
         {
             remainingTurnTime = 0f;
             UpdateUI();
+
+            canSkipTurn = false;
 
             OnTurnTimeout?.Invoke();
             return;
@@ -116,7 +164,8 @@ public class MemoryBurstTurnManager : MonoBehaviour
         if (isGameOver)
             return;
 
-        // 現在のプレイヤーを含めず、次の参加者を探す
+        canSkipTurn = false;
+
         for (int i = 0; i < 4; i++)
         {
             currentPlayer++;
@@ -133,22 +182,19 @@ public class MemoryBurstTurnManager : MonoBehaviour
                 continue;
             }
 
-            // スキップ予約があれば、このプレイヤーを飛ばす
+            // スキップ予約があれば次のプレイヤーを飛ばす
             if (skipNextTurn)
             {
                 Debug.Log($"プレイヤー{currentPlayer}のターンをスキップ！");
 
                 skipNextTurn = false;
 
-                // UIManagerに対象プレイヤーを通知
                 OnPlayerSkipped?.Invoke(currentPlayer);
 
                 continue;
             }
 
-            // 通常のターン開始
             StartPlayerTurn();
-
             return;
         }
 
@@ -164,13 +210,12 @@ public class MemoryBurstTurnManager : MonoBehaviour
     private void StartPlayerTurn()
     {
         remainingTurnTime = turnTimeLimit;
+        canSkipTurn = false;
 
         UpdateUI();
 
         if (cursorManager != null)
-        {
             cursorManager.SetCurrentTurn(currentPlayer);
-        }
 
         OnTurnChanged?.Invoke(currentPlayer);
 
@@ -178,7 +223,7 @@ public class MemoryBurstTurnManager : MonoBehaviour
     }
 
     // =================================
-    // スキップ予約
+    // 次のプレイヤーのスキップ予約
     // =================================
 
     public void RequestSkipNextTurn()
@@ -186,7 +231,6 @@ public class MemoryBurstTurnManager : MonoBehaviour
         if (isGameOver)
             return;
 
-        // 参加者が1人しかいない場合はスキップしない
         if (GetActivePlayerCount() <= 1)
         {
             Debug.Log("参加プレイヤーが1人のため、スキップできません。");
@@ -226,14 +270,21 @@ public class MemoryBurstTurnManager : MonoBehaviour
     {
         isGameOver = true;
         skipNextTurn = false;
+        canSkipTurn = false;
 
         UpdateUI();
     }
+
+    // =================================
+    // ターン終了
+    // =================================
 
     public void EndTurn()
     {
         if (isGameOver)
             return;
+
+        canSkipTurn = false;
 
         NextTurn();
     }
@@ -264,7 +315,6 @@ public class MemoryBurstTurnManager : MonoBehaviour
         if (timerText != null)
         {
             timerText.gameObject.SetActive(true);
-
             timerText.text =
                 $"残り：{Mathf.CeilToInt(remainingTurnTime)}秒";
         }
