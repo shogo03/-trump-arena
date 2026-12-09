@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -74,6 +73,8 @@ public class HLManager : MonoBehaviour
         // タイマー終了イベント登録
         if (timerManager != null)
             timerManager.OnTimeUp += FinishGame;
+
+        turnManager.OnBothPlayersFinished += HandleBothPlayersFinished;
 
         StartGame();
     }
@@ -198,6 +199,15 @@ public class HLManager : MonoBehaviour
         cardView.Flip();
 
         StartCoroutine(WaitForFlip(cardView));
+    }
+
+    private void HandleBothPlayersFinished()
+    {
+        if (!turnManager.BothPlayersPredicted())
+            return;
+
+        // ここで既存の両プレイヤーの判定・得点処理を実行する
+        // その後、既存の次カード表示とNextRound処理につなげる
     }
 
     private IEnumerator WaitForFlip(HighLowCardView cardView)

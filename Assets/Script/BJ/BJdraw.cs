@@ -536,9 +536,27 @@ public class BJdraw : MonoBehaviour
 
         UpdateRoundText();
 
+        // 所持金が多い順にターンを決定
+        bool[] activePlayers =
+        {
+            true,
+            GameSettings.IsActive[1],
+            GameSettings.IsActive[2]
+        };
+
+        int[] playerMoney =
+        {
+            moneyManager.money1,
+            moneyManager.money2,
+            moneyManager.money3
+        };
+
+        turnManager.SetTurnOrder(playerMoney, activePlayers);
+
+        // 最初のプレイヤーのカーソルを表示
         if (cursorManager != null)
         {
-            cursorManager.SetTurnCursor(1);
+            cursorManager.SetTurnCursor(turnManager.GetCurrentTurn());
         }
 
         isInitialDeal = true;
@@ -547,8 +565,6 @@ public class BJdraw : MonoBehaviour
         betConfirmed1 = false;
         betConfirmed2 = false;
         betConfirmed3 = false;
-
-
 
         // P1に2枚（常に参加）
         DrawCard();
