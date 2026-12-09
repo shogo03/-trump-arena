@@ -21,6 +21,9 @@ public class MoneyManager : MonoBehaviour
     // 能力の購入済みフラグ（全プレイヤー共通）
     public bool[] purchasedAbilities = new bool[6];
 
+    // 能力の購入価格
+    public int[] abilityPrices = { 30, 40, 60, 40, 60, 70 };
+    
     // ベット額
     public int bet1 = 0;
     public int bet2 = 0;
@@ -471,6 +474,24 @@ public class MoneyManager : MonoBehaviour
         return true;
     }
 
+    public bool PurchaseNewAbility(int player, int abilityIndex)
+    {
+        if (abilityIndex < 0 || abilityIndex >= abilityPrices.Length)
+            return false;
+
+        if (!TryPurchaseAbility(player, abilityIndex, abilityPrices[abilityIndex]))
+            return false;
+
+        if (abilityManager != null)
+        {
+            abilityManager.UseNewAbility(abilityIndex, player);
+        }
+
+        UpdateUI();
+
+        return true;
+    }
+
     public void BuyBetUp()
     {
         Debug.Log("BuyBetUpが呼ばれました！");
@@ -697,5 +718,18 @@ public class MoneyManager : MonoBehaviour
         UpdateUI();
 
         Debug.Log("全プレイヤーのBETをリセットしました");
+    }
+
+    public void ResetPurchasedAbilities()
+    {
+        for (int i = 0; i < purchasedAbilities.Length; i++)
+        {
+            purchasedAbilities[i] = false;
+        }
+
+        if (abilityShopUI != null)
+        {
+            abilityShopUI.UpdateAbilityButtons();
+        }
     }
 }

@@ -673,14 +673,14 @@ public class BJdraw : MonoBehaviour
         GameSettings.IsActive[0],
         GameSettings.IsActive[1],
         GameSettings.IsActive[2]
-    };
+        };
 
         bool[] finishedPlayers =
         {
         isStand || isBust,
         isStand2 || isBust2,
         isStand3 || isBust3
-    };
+        };
 
         // 次のプレイヤーを取得
         int nextTurn = turnManager.NextTurn(
@@ -710,7 +710,6 @@ public class BJdraw : MonoBehaviour
 
         Debug.Log("プレイヤー" + nextTurn + "のターン！");
     }
-
 
     void UpdateRoundText()
     {
@@ -794,6 +793,8 @@ public class BJdraw : MonoBehaviour
         if (abilityManager != null)
         {
             abilityManager.ResetBustGuardActive();
+            abilityManager.ResetNewAbilities();
+            moneyManager.ResetPurchasedAbilities();
         }
 
         // 引き直し能力の使用状態をリセット
@@ -931,7 +932,6 @@ public class BJdraw : MonoBehaviour
 
         moneyManager.DecreaseBet1();
     }
-
 
     public void IncreaseBet2()
     {

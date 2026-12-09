@@ -7,6 +7,9 @@ public class HighLowAbilityManager : MonoBehaviour
     [Header("ターン管理")]
     [SerializeField] private HighLowTurnManager turnManager;
 
+    [Header("UI管理")]
+    [SerializeField] private HLUIManager uiManager;
+
     [Header("妨害ボタン")]
     [SerializeField] private Button player1DisruptButton;
     [SerializeField] private Button player2DisruptButton;
@@ -109,8 +112,6 @@ public class HighLowAbilityManager : MonoBehaviour
         {
             lastObservedPlayer = currentPlayer;
 
-            // 革命返しが予約されている間は
-            // ターンが切り替わっても革命を維持する
             if (isRevolutionActive && !pendingRevolutionEnd)
             {
                 revolutionRemainingTurns--;
@@ -319,7 +320,6 @@ public class HighLowAbilityManager : MonoBehaviour
 
             ConsumeAbility(currentPlayer);
 
-            // 押したプレイヤーを記録
             pendingRevolutionEnd = true;
             pendingRevolutionEndPlayer = currentPlayer;
 
@@ -355,11 +355,9 @@ public class HighLowAbilityManager : MonoBehaviour
 
     public void OnPredictionsResolved()
     {
-        // 2人分の予想処理が終わったので能力使用権を回復
         abilityUsedThisTurn[0] = false;
         abilityUsedThisTurn[1] = false;
 
-        // 革命返しが予約されている場合
         if (pendingRevolutionEnd)
         {
             Debug.Log($"PLAYER {pendingRevolutionEndPlayer} の革命返しを反映！");
@@ -435,11 +433,50 @@ public class HighLowAbilityManager : MonoBehaviour
     }
 
     // =========================
+    // 能力使用回数表示更新
+    // =========================
+
+    private void RefreshAbilityCountDisplay()
+    {
+        if (uiManager == null)
+            return;
+
+        // プレイヤー1
+        uiManager.UpdateAbilityCount(
+            1, "Disrupt",
+            maxUses - useCounts[0]);
+
+        uiManager.UpdateAbilityCount(
+            1, "Revolution",
+            maxRevolutionUses - revolutionUseCounts[0]);
+
+        uiManager.UpdateAbilityCount(
+            1, "DoubleUp",
+            maxDoubleUpUses - doubleUpUseCounts[0]);
+
+        // プレイヤー2
+        uiManager.UpdateAbilityCount(
+            2, "Disrupt",
+            maxUses - useCounts[1]);
+
+        uiManager.UpdateAbilityCount(
+            2, "Revolution",
+            maxRevolutionUses - revolutionUseCounts[1]);
+
+        uiManager.UpdateAbilityCount(
+            2, "DoubleUp",
+            maxDoubleUpUses - doubleUpUseCounts[1]);
+    }
+
+    // =========================
     // ボタン更新
     // =========================
 
     public void RefreshAbilityButtons()
     {
+        // 能力回数表示を更新
+        RefreshAbilityCountDisplay();
+
         if (turnManager == null)
             return;
 

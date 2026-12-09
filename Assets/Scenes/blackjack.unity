@@ -684,6 +684,8 @@ MonoBehaviour:
   point1: 30
   point2: 30
   point3: 30
+  purchasedAbilities: 000000000000
+  abilityPrices: 1e000000280000003c000000280000003c00000046000000
   bet1: 100
   bet2: 100
   bet3: 100
@@ -1370,6 +1372,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f87102470bd9df408cc58ea0d60e22d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AbilityManager
+  abilityUser: 000000000000000000000000000000000000000000000000
   winMoneyLevel: 000000000000000000000000
   betLimitLevel: 000000000000000000000000
   bustGuardCount: 000000000000000000000000
@@ -7356,19 +7359,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1196134561}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 93316395}
-        m_TargetAssemblyTypeName: MoneyManager, Assembly-CSharp
-        m_MethodName: BuyBetUp
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1196134564
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9492,6 +9483,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AbilityShopUI
   moneyManager: {fileID: 93316395}
+  abilityButtons:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   betUpImage: {fileID: 1196134561}
   betUpNormalSprite: {fileID: 370752207913781967, guid: 675281adeedb29248a0e0b2be455484c, type: 3}
   betUpGraySprite: {fileID: -8294961583777616217, guid: 8d59e77dfa101a64ea89de151829bff5, type: 3}
