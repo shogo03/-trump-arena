@@ -186,17 +186,29 @@ public class MemoryBurstCPU : MonoBehaviour
             // ペア不成立
             // =================================
 
+            // ペア不成立
             if (pairFailed)
             {
-                Debug.Log($"CPU{playerNumber}：ペア不成立");
+                Debug.Log($"CPU{playerNumber}：ペア不成立を検知");
 
+                // カードが裏向きに戻るまで待つ
+                while (cardManager.IsChecking &&
+                       turnManager.CurrentPlayer == playerNumber &&
+                       !turnManager.IsGameOver)
+                {
+                    yield return null;
+                }
+
+                // まだ自分のターンなら終了
                 if (turnManager.CurrentPlayer == playerNumber &&
                     !turnManager.IsGameOver)
                 {
+                    Debug.Log($"CPU{playerNumber}：ターン終了");
+
+                    turnRoutine = null;
                     turnManager.EndTurn();
                 }
 
-                turnRoutine = null;
                 yield break;
             }
 
