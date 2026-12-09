@@ -35,5 +35,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/HLResult.unity
     guid: d689f38d20fe4f847b67e5f91479a455
+  - enabled: 1
+    path: Assets/Scenes/HLGameSelect.unity
+    guid: be745f2a54bfeab40b532d8a8d5ba8a5
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

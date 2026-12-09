@@ -2,7 +2,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 public class MemoryBurstManager : MonoBehaviour
 {
@@ -15,9 +14,6 @@ public class MemoryBurstManager : MonoBehaviour
 
     [Header("CPU管理")]
     [SerializeField] private MemoryBurstCPU cpu;
-
-    [Header("TURN SKIPボタン")]
-    [SerializeField] private Button turnSkipButton;
 
     [Header("リザルト")]
     [SerializeField] private string resultSceneName = "MemoryBurstResult";
@@ -40,13 +36,6 @@ public class MemoryBurstManager : MonoBehaviour
         {
             Debug.LogError("参加プレイヤーがいません！");
             return;
-        }
-
-        // TURN SKIPボタンの初期設定
-        if (turnSkipButton != null)
-        {
-            turnSkipButton.gameObject.SetActive(false);
-            turnSkipButton.onClick.AddListener(OnTurnSkipButtonClicked);
         }
 
         // =================================
@@ -154,6 +143,9 @@ public class MemoryBurstManager : MonoBehaviour
         if (isGameOver)
             return;
 
+        // Bボタンによるターンスキップ
+        CheckGamepadSkipInput();
+
         // カード判定中はタイマーを止める
         turnManager.Tick(cardManager.IsChecking);
 
@@ -162,6 +154,84 @@ public class MemoryBurstManager : MonoBehaviour
         {
             uiManager.RefreshUI();
         }
+    }
+
+    // =================================
+    // Bボタンによるターンスキップ
+    // =================================
+
+    private void CheckGamepadSkipInput()
+    {
+        if (isGameOver || !turnFailed)
+            return;
+
+        if (cardManager.IsChecking)
+            return;
+
+        int playerIndex = turnManager.CurrentPlayer - 1;
+
+        if (playerIndex < 0 || playerIndex >= 4)
+            return;
+
+        if (GameSettings.IsActive == null ||
+            GameSettings.IsCPU == null)
+            return;
+
+        if (!GameSettings.IsActive[playerIndex])
+            return;
+
+        // CPUのターンでは使用不可
+        if (GameSettings.IsCPU[playerIndex])
+            return;
+
+        // 現在のプレイヤーに対応するコントローラー番号を取得
+        int humanIndex = 0;
+
+        for (int i = 0; i < playerIndex; i++)
+        {
+            if (GameSettings.IsActive[i] &&
+                !GameSettings.IsCPU[i])
+            {
+                humanIndex++;
+            }
+        }
+
+        if (humanIndex >= Gamepad.all.Count)
+            return;
+
+        Gamepad gamepad = Gamepad.all[humanIndex];
+
+        if (gamepad == null)
+            return;
+
+        if (gamepad.buttonEast.wasPressedThisFrame)
+        {
+            Debug.Log($"P{turnManager.CurrentPlayer}がBボタンを押しました！");
+
+            SkipCurrentTurn();
+        }
+    }
+
+    // =================================
+    // ターンスキップ
+    // =================================
+
+    private void SkipCurrentTurn()
+    {
+        if (isGameOver || !turnFailed)
+            return;
+
+        if (cardManager.IsChecking)
+            return;
+
+        Debug.Log(
+            $"プレイヤー{turnManager.CurrentPlayer}がターンを終了しました。");
+
+        // 失敗状態を解除
+        turnFailed = false;
+
+        // 次のプレイヤーへ交代
+        turnManager.EndTurn();
     }
 
     // =================================
@@ -189,70 +259,17 @@ public class MemoryBurstManager : MonoBehaviour
     {
         turnFailed = true;
 
-        // CPUの場合は自動でターン終了
+        // CPUの場合はCPU側の処理に任せる
         if (turnManager.IsCurrentPlayerCPU)
         {
-            HideTurnSkipButton();
-
             Debug.Log(
-                "CPUのペア不成立！自動でターンを終了します。");
+                "CPUのペア不成立！CPU側でターンを終了します。");
 
             return;
         }
-
-        ShowTurnSkipButton();
 
         Debug.Log(
-            "ペア不成立！TURN SKIPボタンを表示します。");
-    }
-
-    // =================================
-    // TURN SKIPボタン表示
-    // =================================
-
-    private void ShowTurnSkipButton()
-    {
-        if (turnSkipButton != null && !isGameOver)
-        {
-            turnSkipButton.gameObject.SetActive(true);
-        }
-    }
-
-    // =================================
-    // TURN SKIPボタン非表示
-    // =================================
-
-    private void HideTurnSkipButton()
-    {
-        if (turnSkipButton != null)
-        {
-            turnSkipButton.gameObject.SetActive(false);
-        }
-    }
-
-    // =================================
-    // TURN SKIPボタンが押されたとき
-    // =================================
-
-    private void OnTurnSkipButtonClicked()
-    {
-        if (isGameOver || !turnFailed)
-            return;
-
-        if (cardManager.IsChecking)
-            return;
-
-        Debug.Log(
-            $"プレイヤー{turnManager.CurrentPlayer}がターンを終了しました。");
-
-        // ボタンを非表示
-        HideTurnSkipButton();
-
-        // ターン失敗状態を解除
-        turnFailed = false;
-
-        // 次のプレイヤーへ交代
-        turnManager.EndTurn();
+            "ペア不成立！Bボタンでターンを終了できます。");
     }
 
     // =================================
@@ -281,8 +298,6 @@ public class MemoryBurstManager : MonoBehaviour
         Debug.Log(
             $"プレイヤー{turnManager.CurrentPlayer}の時間切れ！");
 
-        HideTurnSkipButton();
-
         // 表向きカードを隠す
         cardManager.HidePendingCards();
 
@@ -299,8 +314,6 @@ public class MemoryBurstManager : MonoBehaviour
     private void OnTurnChanged(int player)
     {
         turnFailed = false;
-
-        HideTurnSkipButton();
 
         if (cpu != null)
         {
@@ -336,8 +349,6 @@ public class MemoryBurstManager : MonoBehaviour
         {
             cpu.StopTurn();
         }
-
-        HideTurnSkipButton();
 
         // 各マネージャーのゲーム終了処理
         turnManager.SetGameOver();
@@ -384,7 +395,7 @@ public class MemoryBurstManager : MonoBehaviour
 
         int humanIndex = 0;
 
-        // 現在のプレイヤーより前にいる人間プレイヤーの数を調べる
+        // 現在のプレイヤーより前にいる人間プレイヤーの数
         for (int i = 0; i < playerIndex; i++)
         {
             if (GameSettings.IsActive[i] &&
@@ -403,13 +414,6 @@ public class MemoryBurstManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        // TURN SKIPボタン
-        if (turnSkipButton != null)
-        {
-            turnSkipButton.onClick.RemoveListener(
-                OnTurnSkipButtonClicked);
-        }
-
         // カードイベント解除
         if (cardManager != null)
         {
