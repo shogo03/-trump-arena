@@ -536,9 +536,27 @@ public class BJdraw : MonoBehaviour
 
         UpdateRoundText();
 
+        // 所持金が多い順にターンを決定
+        bool[] activePlayers =
+        {
+            true,
+            GameSettings.IsActive[1],
+            GameSettings.IsActive[2]
+        };
+
+        int[] playerMoney =
+        {
+            moneyManager.money1,
+            moneyManager.money2,
+            moneyManager.money3
+        };
+
+        turnManager.SetTurnOrder(playerMoney, activePlayers);
+
+        // 最初のプレイヤーのカーソルを表示
         if (cursorManager != null)
         {
-            cursorManager.SetTurnCursor(1);
+            cursorManager.SetTurnCursor(turnManager.GetCurrentTurn());
         }
 
         isInitialDeal = true;
@@ -547,8 +565,6 @@ public class BJdraw : MonoBehaviour
         betConfirmed1 = false;
         betConfirmed2 = false;
         betConfirmed3 = false;
-
-
 
         // P1に2枚（常に参加）
         DrawCard();
@@ -657,14 +673,14 @@ public class BJdraw : MonoBehaviour
         GameSettings.IsActive[0],
         GameSettings.IsActive[1],
         GameSettings.IsActive[2]
-    };
+        };
 
         bool[] finishedPlayers =
         {
         isStand || isBust,
         isStand2 || isBust2,
         isStand3 || isBust3
-    };
+        };
 
         // 次のプレイヤーを取得
         int nextTurn = turnManager.NextTurn(
@@ -694,7 +710,6 @@ public class BJdraw : MonoBehaviour
 
         Debug.Log("プレイヤー" + nextTurn + "のターン！");
     }
-
 
     void UpdateRoundText()
     {
@@ -778,6 +793,8 @@ public class BJdraw : MonoBehaviour
         if (abilityManager != null)
         {
             abilityManager.ResetBustGuardActive();
+            abilityManager.ResetNewAbilities();
+            moneyManager.ResetPurchasedAbilities();
         }
 
         // 引き直し能力の使用状態をリセット
@@ -915,7 +932,6 @@ public class BJdraw : MonoBehaviour
 
         moneyManager.DecreaseBet1();
     }
-
 
     public void IncreaseBet2()
     {

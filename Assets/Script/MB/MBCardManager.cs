@@ -18,7 +18,8 @@ public class MemoryBurstCardManager : MonoBehaviour
     [SerializeField] private Transform cardArea;
 
     [Header("設定")]
-    [SerializeField] private int cardCount = 24;
+    // [SerializeField] private int cardCount = 24;
+    private int cardCount;
     [SerializeField] private float flipBackDelay = 1f;
     [SerializeField] private float matchedDisplayTime = 1f;
 
@@ -54,8 +55,9 @@ public class MemoryBurstCardManager : MonoBehaviour
     // 初期化
     // =================================
 
-    public void Initialize()
+    public void Initialize(int requestedCardCount)
     {
+        cardCount = requestedCardCount;
         if (deck == null || cardPrefab == null ||
             cardArea == null || backImage == null)
         {
@@ -243,7 +245,15 @@ public class MemoryBurstCardManager : MonoBehaviour
             firstCard = null;
             secondCard = null;
 
+            // カード確認処理を終了
+            isChecking = false;
+
+            // その後にペア不成立イベントを通知
+            Debug.Log("カード処理終了：ペア不成立イベント発生");
+
             OnPairFailed?.Invoke();
+
+            yield break;
         }
 
         isChecking = false;

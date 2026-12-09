@@ -44,7 +44,10 @@ public class MemoryBurstManager : MonoBehaviour
 
         turnManager.Initialize(playerCount);
         scoreManager.Initialize(playerCount);
-        cardManager.Initialize();
+
+        // プレイヤー人数に応じてカード枚数を決定
+        int cardCount = playerCount * 6;
+        cardManager.Initialize(cardCount);
 
         // =================================
         // AbilityManager初期化
