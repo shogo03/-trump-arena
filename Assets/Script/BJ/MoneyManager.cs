@@ -148,6 +148,18 @@ public class MoneyManager : MonoBehaviour
 
         int reward = bet + Mathf.RoundToInt(bet * multipliers[stage]);
 
+        // 能力0：自分以外の勝ち金を半分にする
+        if (abilityManager != null)
+        {
+            int abilityUser = abilityManager.GetAbilityUser(0);
+
+            if (abilityUser != 0 && abilityUser != player)
+            {
+                reward = bet + (reward - bet) / 2;
+                Debug.Log("P" + abilityUser + "の能力でP" + player + "の報酬が半分になった！");
+            }
+        }
+
         if (player == 1) money1 += reward;
         else if (player == 2) money2 += reward;
         else if (player == 3) money3 += reward;
@@ -155,6 +167,7 @@ public class MoneyManager : MonoBehaviour
         Debug.Log("P" + player + " 勝ち！報酬：" + reward);
         UpdateUI();
     }
+
 
     // 負け
     public void Lose(int player)
