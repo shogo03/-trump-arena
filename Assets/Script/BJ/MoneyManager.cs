@@ -498,6 +498,19 @@ public class MoneyManager : MonoBehaviour
         if (abilityManager != null)
         {
             abilityManager.UseNewAbility(abilityIndex, player);
+
+            // 能力②：自分以外にカードを1枚追加
+            if (abilityIndex == 1)
+            {
+                if (bjDraw == null)
+                {
+                    Debug.LogError("BJdrawが設定されていません！");
+                }
+                else
+                {
+                    bjDraw.AddOneCardToOthers(player);
+                }
+            }
         }
 
         UpdateUI();

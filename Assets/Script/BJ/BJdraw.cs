@@ -71,7 +71,7 @@ public class BJdraw : MonoBehaviour
     private bool bustGuardUsed3 = false;
 
 
-
+    private bool forceCardHidden1 = false;
     private bool forceCardHidden2 = false;
     private bool forceCardHidden3 = false;
 
@@ -90,6 +90,13 @@ public class BJdraw : MonoBehaviour
 
     public void DrawCard()
     {
+        // 強制追加されたカードを表向きにする
+        if (!isInitialDeal && forceCardHidden1)
+        {
+            cardManager.RevealCards(cardManager.hand, handArea);
+            forceCardHidden1 = false;
+        }
+
         if (!isInitialDeal && turnManager.GetCurrentTurn() != 1)
         {
             Debug.Log("現在はP1のターンではありません");
@@ -1203,6 +1210,41 @@ public class BJdraw : MonoBehaviour
         dealerInfoText.gameObject.SetActive(true);
 
         Debug.Log("17サーチ結果：" + dealerTotal);
+    }
+
+    public void AddOneCardToOthers(int buyer)
+    {
+        // P1
+        if (buyer != 1 && !isBust)
+        {
+            cardManager.DrawAndDisplayCard(
+                deck, cardManager.hand, handArea,
+                cardPrefab, cardSize, true
+            );
+            forceCardHidden1 = true;
+        }
+
+        // P2
+        if (buyer != 2 && GameSettings.IsActive[1] && !isBust2)
+        {
+            cardManager.DrawAndDisplayCard(
+                deck, cardManager.hand2, handArea2,
+                cardPrefab, cardSize, true
+            );
+            forceCardHidden2 = true;
+        }
+
+        // P3
+        if (buyer != 3 && GameSettings.IsActive[2] && !isBust3)
+        {
+            cardManager.DrawAndDisplayCard(
+                deck, cardManager.hand3, handArea3,
+                cardPrefab, cardSize, true
+            );
+            forceCardHidden3 = true;
+        }
+
+        Debug.Log("P" + buyer + "の能力で他のプレイヤーにカードを追加しました！");
     }
 
     public void ForceRedraw1()
