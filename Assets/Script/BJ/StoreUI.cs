@@ -108,7 +108,7 @@ public class StoreUI : MonoBehaviour
             abilityShopUI.moneyManager = moneyManager;
         }
 
-        BindAbilityButtons();
+        //BindAbilityButtons();
 
         if (abilityShopUI != null)
         {

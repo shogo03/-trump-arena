@@ -39,7 +39,7 @@ public class AbilityPurchaseUI : MonoBehaviour
 
         if (moneyManager.PurchaseNewAbility(player, abilityIndex))
         {
-            Debug.Log("P" + player + "が能力" + abilityIndex + "を購入！");
+            //Debug.Log("P" + player + "が能力" + abilityIndex + "を購入！");
             UpdateButtons();
         }
         else
