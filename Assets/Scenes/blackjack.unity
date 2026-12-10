@@ -2045,19 +2045,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 232088101}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 93316395}
-        m_TargetAssemblyTypeName: MoneyManager, Assembly-CSharp
-        m_MethodName: BuyRedraw
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &232088104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2826,7 +2814,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -580, y: -380}
+  m_AnchoredPosition: {x: -580, y: -400}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &471550531
@@ -4599,19 +4587,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 688578401}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 93316395}
-        m_TargetAssemblyTypeName: MoneyManager, Assembly-CSharp
-        m_MethodName: BuyWinUp
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &688578404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8180,19 +8156,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1409766678}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 93316395}
-        m_TargetAssemblyTypeName: MoneyManager, Assembly-CSharp
-        m_MethodName: BuyForceRedraw
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1409766681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8889,6 +8853,7 @@ GameObject:
   - component: {fileID: 1534051481}
   - component: {fileID: 1534051483}
   - component: {fileID: 1534051482}
+  - component: {fileID: 1534051484}
   m_Layer: 5
   m_Name: StorePanel
   m_TagString: Untagged
@@ -8962,6 +8927,26 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1534051480}
   m_CullTransparentMesh: 1
+--- !u!114 &1534051484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534051480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0185293619456f24b85e93286bed4aa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityPurchaseUI
+  moneyManager: {fileID: 93316395}
+  abilityButtons:
+  - {fileID: 1196134563}
+  - {fileID: 688578403}
+  - {fileID: 1753297922}
+  - {fileID: 232088103}
+  - {fileID: 1409766680}
+  - {fileID: 1975176051}
 --- !u!1 &1546058316 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7651527804040865790, guid: 1d123635a9df54148b7afeeac916ddfa, type: 3}
@@ -9977,19 +9962,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1753297920}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 93316395}
-        m_TargetAssemblyTypeName: MoneyManager, Assembly-CSharp
-        m_MethodName: BuyBustGuard
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1753297923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10680,19 +10653,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1975176049}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 93316395}
-        m_TargetAssemblyTypeName: MoneyManager, Assembly-CSharp
-        m_MethodName: BuyDealerInfo
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1975176052
 MonoBehaviour:
   m_ObjectHideFlags: 0
