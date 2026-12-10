@@ -196,7 +196,7 @@ public class GameExplanationManager : MonoBehaviour
                 readyPlayers[i] = true;
                 UpdateReadyUI(i);
 
-                Debug.Log($"P{i + 1} 準備OK！");
+                Debug.Log($"P{i + 1} 準備OK");
             }
         }
 
@@ -240,7 +240,7 @@ public class GameExplanationManager : MonoBehaviour
         }
 
         playerReadyTexts[index].text =
-            readyPlayers[index] ? "準備OK！" : "準備中";
+            readyPlayers[index] ? "準備OK" : "準備中";
     }
 
     // 全員の準備確認
