@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
+using UnityEngine.Video;
 
 public class GameExplanationManager : MonoBehaviour
 {
@@ -11,11 +12,16 @@ public class GameExplanationManager : MonoBehaviour
     public class GameExplanationData
     {
         public string gameTitle;
-        public Sprite explanationImage;
+
+        [Header("説明動画")]
+        public VideoClip explanationVideo;
+
         [TextArea(3, 5)]
         public string operationText;
+
         [TextArea(3, 5)]
         public string descriptionText;
+
         public string nextSceneName;
     }
 
@@ -24,54 +30,156 @@ public class GameExplanationManager : MonoBehaviour
 
     [Header("表示UI")]
     [SerializeField] private TextMeshProUGUI titleText;
-    [SerializeField] private Image explanationImage;
+    [SerializeField] private RawImage explanationImage;
     [SerializeField] private TextMeshProUGUI operationText;
     [SerializeField] private TextMeshProUGUI descriptionText;
+
+    [Header("動画設定")]
+    [SerializeField] private VideoPlayer videoPlayer;
+
+    [Header("プレイヤー表示")]
+    [SerializeField] private GameObject[] playerSlots;
 
     [Header("準備完了UI")]
     [SerializeField] private TextMeshProUGUI[] playerReadyTexts;
 
     private bool[] readyPlayers = new bool[4];
+
     private string nextSceneName;
+    private bool isLoadingScene;
 
     private void Start()
     {
+        Debug.Log("GameExplanationManager Start 実行！");
         ShowExplanation(0);
     }
 
+    // 説明画面表示
     public void ShowExplanation(int index)
     {
-        if (index < 0 || index >= gameData.Length)
+        if (gameData == null ||
+            index < 0 ||
+            index >= gameData.Length ||
+            gameData[index] == null)
+        {
+            Debug.LogError("GameExplanationDataの設定を確認してください。");
             return;
+        }
 
         GameExplanationData data = gameData[index];
 
-        titleText.text = data.gameTitle;
-        explanationImage.sprite = data.explanationImage;
-        operationText.text = data.operationText;
-        descriptionText.text = data.descriptionText;
+        if (titleText != null)
+            titleText.text = data.gameTitle;
+
+        if (operationText != null)
+            operationText.text = data.operationText;
+
+        if (descriptionText != null)
+            descriptionText.text = data.descriptionText;
 
         nextSceneName = data.nextSceneName;
 
+        // 動画設定確認
+        if (videoPlayer == null)
+        {
+            Debug.LogError("VideoPlayerが設定されていません。");
+            return;
+        }
+
+        if (explanationImage == null)
+        {
+            Debug.LogError("RawImageが設定されていません。");
+            return;
+        }
+
+        if (videoPlayer.targetTexture == null)
+        {
+            Debug.LogError("VideoPlayerのTarget Textureが設定されていません。");
+            return;
+        }
+
+        if (data.explanationVideo == null)
+        {
+            Debug.LogError("Game Dataに説明動画が設定されていません。");
+            return;
+        }
+
+        // 前の動画を停止
+        videoPlayer.Stop();
+
+        // 動画を設定
+        videoPlayer.clip = data.explanationVideo;
+        videoPlayer.isLooping = true;
+
+        // RenderTextureをRawImageに表示
+        explanationImage.texture = videoPlayer.targetTexture;
+
+        // 動画再生
+        videoPlayer.Play();
+
+        isLoadingScene = false;
+
+        int humanCount = 0;
+        int cpuCount = 0;
+
+        // プレイヤー表示と準備状態
         for (int i = 0; i < 4; i++)
         {
-            readyPlayers[i] =
-                GameSettings.IsActive == null ||
-                i >= GameSettings.IsActive.Length ||
-                !GameSettings.IsActive[i];
+            bool active = IsActivePlayer(i);
+            bool cpu = IsCPUPlayer(i);
+
+            if (active)
+            {
+                if (cpu)
+                    cpuCount++;
+                else
+                    humanCount++;
+            }
+
+            // 人間プレイヤーだけ表示
+            bool showPlayer = active && !cpu;
+
+            if (playerSlots != null &&
+                i < playerSlots.Length &&
+                playerSlots[i] != null)
+            {
+                playerSlots[i].SetActive(showPlayer);
+            }
+
+            // CPUと不参加は準備済み扱い
+            readyPlayers[i] = !active || cpu;
 
             UpdateReadyUI(i);
+
+            Debug.Log(
+                $"P{i + 1} : Active={active}, CPU={cpu}, Show={showPlayer}"
+            );
         }
+
+        Debug.Log($"説明画面：人間 {humanCount}人 / CPU {cpuCount}人");
+
+        if (humanCount == 0)
+            Debug.LogWarning("人間プレイヤーがいないため開始できません。");
     }
 
+    // コントローラー入力
     private void Update()
     {
+        if (isLoadingScene)
+            return;
+
         if (Gamepad.all.Count == 0)
             return;
 
         for (int i = 0; i < 4; i++)
         {
-            if (!IsActivePlayer(i) || readyPlayers[i])
+            if (!IsActivePlayer(i))
+                continue;
+
+            if (IsCPUPlayer(i))
+                continue;
+
+            if (readyPlayers[i])
                 continue;
 
             if (i >= Gamepad.all.Count)
@@ -79,7 +187,11 @@ public class GameExplanationManager : MonoBehaviour
 
             Gamepad pad = Gamepad.all[i];
 
-            if (pad != null && pad.buttonSouth.wasPressedThisFrame)
+            if (pad == null)
+                continue;
+
+            // Aボタン
+            if (pad.buttonSouth.wasPressedThisFrame)
             {
                 readyPlayers[i] = true;
                 UpdateReadyUI(i);
@@ -91,6 +203,7 @@ public class GameExplanationManager : MonoBehaviour
         CheckAllReady();
     }
 
+    // 参加プレイヤー確認
     private bool IsActivePlayer(int index)
     {
         return GameSettings.IsActive != null &&
@@ -98,6 +211,15 @@ public class GameExplanationManager : MonoBehaviour
                GameSettings.IsActive[index];
     }
 
+    // CPU確認
+    private bool IsCPUPlayer(int index)
+    {
+        return GameSettings.IsCPU != null &&
+               index < GameSettings.IsCPU.Length &&
+               GameSettings.IsCPU[index];
+    }
+
+    // 準備状態UI更新
     private void UpdateReadyUI(int index)
     {
         if (playerReadyTexts == null ||
@@ -105,23 +227,56 @@ public class GameExplanationManager : MonoBehaviour
             playerReadyTexts[index] == null)
             return;
 
+        if (!IsActivePlayer(index))
+        {
+            playerReadyTexts[index].text = "不参加";
+            return;
+        }
+
+        if (IsCPUPlayer(index))
+        {
+            playerReadyTexts[index].text = "";
+            return;
+        }
+
         playerReadyTexts[index].text =
-            IsActivePlayer(index)
-            ? (readyPlayers[index] ? "準備OK！" : "待機中...")
-            : "不参加";
+            readyPlayers[index] ? "準備OK！" : "準備中";
     }
 
+    // 全員の準備確認
     private void CheckAllReady()
     {
+        int humanCount = 0;
+
         for (int i = 0; i < 4; i++)
         {
-            if (IsActivePlayer(i) && !readyPlayers[i])
+            if (!IsActivePlayer(i) || IsCPUPlayer(i))
+                continue;
+
+            humanCount++;
+
+            if (!readyPlayers[i])
                 return;
         }
 
+        if (humanCount == 0)
+            return;
+
         if (!string.IsNullOrEmpty(nextSceneName))
         {
+            isLoadingScene = true;
+
+            // 動画停止
+            if (videoPlayer != null)
+                videoPlayer.Stop();
+
+            Debug.Log("人間プレイヤー全員準備完了！ゲーム開始！");
+
             SceneManager.LoadScene(nextSceneName);
+        }
+        else
+        {
+            Debug.LogError("次のシーン名が設定されていません！");
         }
     }
 }
