@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 7d2a32ec0fb390d4bbd57173662600bd
+guid: 22f482209550ce34c9344849a4b9b1c2
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5830420657267615534
-    second: "High&Low\u8AAC\u660E_0"
+      213: -2213930052719619517
+    second: aka2_0
+  - first:
+      213: -6900265492830881824
+    second: aka2_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +116,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "High&Low\u8AAC\u660E_0"
+      name: aka2_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 1672
-        height: 941
+        y: 13
+        width: 328
+        height: 585
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +131,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e27298762b0d9e050800000000000000
-      internalID: 5830420657267615534
+      spriteID: 342d512d85a8641e0800000000000000
+      internalID: -2213930052719619517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: aka2_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 426
+        width: 73
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e7fdebe7155d30a0800000000000000
+      internalID: -6900265492830881824
       vertices: []
       indices: 
       edges: []
@@ -148,7 +173,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "High&Low\u8AAC\u660E_0": 5830420657267615534
+      aka2_0: -2213930052719619517
+      aka2_1: -6900265492830881824
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
