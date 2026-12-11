@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -31,6 +32,9 @@ public class HLManager : MonoBehaviour
     [Header("タイマー管理")]
     [SerializeField] private HighLowTimerManager timerManager;
 
+    [Header("カウントダウン管理")]
+    [SerializeField] private CountdownManager countdownManager;
+
     [Header("残り枚数表示")]
     [SerializeField] private TextMeshProUGUI remainingCardsText;
 
@@ -62,6 +66,9 @@ public class HLManager : MonoBehaviour
     // ゲーム終了管理
     private bool gameEnded = false;
 
+    // カウントダウン中かどうか
+    private bool isWaitingForCountdown = false;
+
     private void Start()
     {
         if (highButton != null)
@@ -74,7 +81,8 @@ public class HLManager : MonoBehaviour
         if (timerManager != null)
             timerManager.OnTimeUp += FinishGame;
 
-        turnManager.OnBothPlayersFinished += HandleBothPlayersFinished;
+        if (turnManager != null)
+            turnManager.OnBothPlayersFinished += HandleBothPlayersFinished;
 
         StartGame();
     }
@@ -94,44 +102,101 @@ public class HLManager : MonoBehaviour
 
         if (timerManager != null)
             timerManager.OnTimeUp -= FinishGame;
+
+        if (turnManager != null)
+            turnManager.OnBothPlayersFinished -= HandleBothPlayersFinished;
     }
 
     // =========================
-    // ゲーム開始
+    // ゲーム開始準備
     // =========================
 
     public void StartGame()
     {
         gameEnded = false;
+        isWaitingForCountdown = true;
 
-        if (deck == null || turnManager == null ||
-            scoreManager == null || timerManager == null)
+        if (deck == null ||
+            turnManager == null ||
+            scoreManager == null ||
+            timerManager == null ||
+            countdownManager == null)
         {
             Debug.LogError("HLManagerの参照が不足しています！");
             return;
         }
 
+        // 既存のカードを削除
+        if (currentCardObject != null)
+        {
+            Destroy(currentCardObject);
+            currentCardObject = null;
+        }
+
+        // カード情報をリセット
+        currentCard = null;
+        previousCard = null;
+
+        // HIGH・LOWボタンを無効化
+        SetButtonsInteractable(false);
+
+        // デッキ初期化
         deck.CreateDeck();
 
+        // ターン管理初期化
         turnManager.Initialize();
 
+        // 能力管理初期化
         if (abilityManager != null)
             abilityManager.Initialize();
 
+        // スコア初期化
         scoreManager.Initialize();
 
+        // タイマー初期化
+        // ここではまだ開始しない
         timerManager.Initialize();
-        timerManager.StartTimer();
+        timerManager.StopTimer();
 
+        // 選択状態リセット
         ResetSelection();
 
-        previousCard = null;
-
+        // 革命状態初期化
         revolutionStateInitialized = false;
         CheckRevolutionState();
 
-        ShowFirstCard();
+        // カウントダウン開始
+        countdownManager.StartCountdown(BeginGameplay);
+
+        Debug.Log("カウントダウン開始！");
     }
+
+    // =========================
+    // カウントダウン終了後
+    // =========================
+
+    private void BeginGameplay()
+    {
+        if (gameEnded)
+            return;
+
+        isWaitingForCountdown = false;
+
+        Debug.Log("ゲームスタート！");
+
+        // 最初のカードを表示
+        ShowFirstCard();
+
+        // カードが正常に表示できた場合のみタイマー開始
+        if (gameEnded)
+            return;
+
+        timerManager.StartTimer();
+    }
+
+    // =========================
+    // 最初のカード
+    // =========================
 
     private void ShowFirstCard()
     {
@@ -203,11 +268,13 @@ public class HLManager : MonoBehaviour
 
     private void HandleBothPlayersFinished()
     {
+        if (turnManager == null)
+            return;
+
         if (!turnManager.BothPlayersPredicted())
             return;
 
-        // ここで既存の両プレイヤーの判定・得点処理を実行する
-        // その後、既存の次カード表示とNextRound処理につなげる
+        // 現在の予想処理はSelectPrediction内で実行
     }
 
     private IEnumerator WaitForFlip(HighLowCardView cardView)
@@ -237,6 +304,7 @@ public class HLManager : MonoBehaviour
 
         bool canSelect =
             !gameEnded &&
+            !isWaitingForCountdown &&
             cardView != null &&
             !cardView.IsFlipping &&
             currentPrediction == Prediction.None;
@@ -281,7 +349,7 @@ public class HLManager : MonoBehaviour
 
     private void SelectPrediction(Prediction prediction)
     {
-        if (gameEnded)
+        if (gameEnded || isWaitingForCountdown)
             return;
 
         HighLowCardView cardView =
@@ -539,6 +607,7 @@ public class HLManager : MonoBehaviour
             return;
 
         gameEnded = true;
+        isWaitingForCountdown = false;
 
         Debug.Log("ゲーム終了！リザルト画面へ移動します");
 

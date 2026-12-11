@@ -118,6 +118,16 @@ public class HighLowAbilityManager : MonoBehaviour
 
                 Debug.Log($"革命残りターン：{revolutionRemainingTurns}");
 
+                // 残りターン表示を更新
+                if (revolutionRemainingTurns > 0)
+                {
+                    if (uiManager != null)
+                    {
+                        uiManager.UpdateRevolutionRemainingTurns(
+                            revolutionRemainingTurns);
+                    }
+                }
+
                 if (revolutionRemainingTurns <= 0)
                     EndRevolution();
             }
@@ -180,6 +190,13 @@ public class HighLowAbilityManager : MonoBehaviour
 
         if (turnManager != null)
             lastObservedPlayer = turnManager.CurrentPlayer;
+
+        // 革命UIを初期状態に戻す
+        if (uiManager != null)
+        {
+            uiManager.SetRevolutionBackground(false);
+            uiManager.HideRevolutionRemainingTurns();
+        }
 
         RefreshAbilityButtons();
 
@@ -341,6 +358,15 @@ public class HighLowAbilityManager : MonoBehaviour
 
         ConsumeAbility(currentPlayer);
 
+        // 革命UIを表示
+        if (uiManager != null)
+        {
+            uiManager.SetRevolutionBackground(true);
+
+            uiManager.UpdateRevolutionRemainingTurns(
+                revolutionRemainingTurns);
+        }
+
         Debug.Log($"PLAYER {currentPlayer} が革命を発動！");
         Debug.Log("HIGHとLOWの判定が逆転！");
         Debug.Log($"革命残りターン：{revolutionRemainingTurns}");
@@ -380,6 +406,13 @@ public class HighLowAbilityManager : MonoBehaviour
 
         pendingRevolutionEnd = false;
         pendingRevolutionEndPlayer = 0;
+
+        // 革命UIを非表示にして背景を戻す
+        if (uiManager != null)
+        {
+            uiManager.SetRevolutionBackground(false);
+            uiManager.HideRevolutionRemainingTurns();
+        }
 
         Debug.Log("革命終了！通常の判定に戻りました。");
 
