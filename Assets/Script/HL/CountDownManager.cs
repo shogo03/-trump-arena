@@ -10,6 +10,9 @@ public class CountdownManager : MonoBehaviour
     [SerializeField] private GameObject countdownPanel;
     [SerializeField] private TextMeshProUGUI countdownText;
 
+    [Header("ボタン操作制御")]
+    [SerializeField] private CanvasGroup gameplayCanvasGroup;
+
     [Header("設定")]
     [SerializeField] private float countInterval = 1f;
 
@@ -26,6 +29,13 @@ public class CountdownManager : MonoBehaviour
     {
         isCountingDown = true;
 
+        // カウントダウン中は全ボタンを操作不可にする
+        if (gameplayCanvasGroup != null)
+        {
+            gameplayCanvasGroup.interactable = false;
+            gameplayCanvasGroup.blocksRaycasts = false;
+        }
+
         countdownPanel.SetActive(true);
 
         for (int i = 3; i >= 1; i--)
@@ -38,6 +48,13 @@ public class CountdownManager : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
 
         countdownPanel.SetActive(false);
+
+        // ゲーム開始時にボタン操作を許可
+        if (gameplayCanvasGroup != null)
+        {
+            gameplayCanvasGroup.interactable = true;
+            gameplayCanvasGroup.blocksRaycasts = true;
+        }
 
         isCountingDown = false;
 
