@@ -1806,7 +1806,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameExplanationManager
   gameData:
   - gameTitle: "\u30E1\u30E2\u30EA\u30FC\u30D0\u30FC\u30B9\u30C8"
-    explanationVideo: {fileID: 32900000, guid: dc713f48330fcad40a993cc228554d72, type: 3}
+    explanationVideo: {fileID: 32900000, guid: 067a0b0dbcb800543b1398b749e90c1b, type: 3}
     operationText: "\n\u3010\u30B3\u30F3\u30C8\u30ED\u30FC\u30E9\u30FC\u64CD\u4F5C\u3011\n\n\u5DE6\u30B9\u30C6\u30A3\u30C3\u30AF\uFF1A\u30AB\u30FC\u30BD\u30EB\u79FB\u52D5\n\nA\u30DC\u30BF\u30F3\uFF1A\u30AB\u30FC\u30C9\u3092\u9078\u629E\nB\u30DC\u30BF\u30F3\uFF1A\u30BF\u30FC\u30F3\u30B9\u30AD\u30C3\u30D7\n\n\u80FD\u529B\u30DC\u30BF\u30F3\uFF1A\u80FD\u529B\u3092\u4F7F\u7528\n"
     descriptionText: "\u540C\u3058\u6570\u5B57\u3092\u305D\u308D\u3048\u3088\u3046\uFF01"
     nextSceneName: MemoryBurst
