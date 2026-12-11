@@ -1,6 +1,8 @@
 
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class HighLowAbilityManager : MonoBehaviour
 {
@@ -9,6 +11,10 @@ public class HighLowAbilityManager : MonoBehaviour
 
     [Header("UI管理")]
     [SerializeField] private HLUIManager uiManager;
+
+    [Header("妨害×印")]
+    [SerializeField] private TextMeshProUGUI disruptHighMark;
+    [SerializeField] private TextMeshProUGUI disruptLowMark;
 
     [Header("妨害ボタン")]
     [SerializeField] private Button player1DisruptButton;
@@ -98,6 +104,13 @@ public class HighLowAbilityManager : MonoBehaviour
         if (turnManager != null)
             lastObservedPlayer = turnManager.CurrentPlayer;
 
+        // 最初は×印を非表示
+        if (disruptHighMark != null)
+            disruptHighMark.gameObject.SetActive(false);
+
+        if (disruptLowMark != null)
+            disruptLowMark.gameObject.SetActive(false);
+
         RefreshAbilityButtons();
     }
 
@@ -111,6 +124,9 @@ public class HighLowAbilityManager : MonoBehaviour
         if (currentPlayer != lastObservedPlayer)
         {
             lastObservedPlayer = currentPlayer;
+
+            // プレイヤーが変わったら妨害×印を更新
+            RefreshDisruptMarks();
 
             if (isRevolutionActive && !pendingRevolutionEnd)
             {
@@ -158,6 +174,38 @@ public class HighLowAbilityManager : MonoBehaviour
     }
 
     // =========================
+    // 妨害×印の表示更新
+    // =========================
+
+    private void RefreshDisruptMarks()
+    {
+        if (turnManager == null)
+            return;
+
+        int currentPlayer = turnManager.CurrentPlayer;
+
+        if (currentPlayer < 1 || currentPlayer > 2)
+            return;
+
+        HLManager.Prediction blocked =
+            blockedPredictions[currentPlayer - 1];
+
+        if (disruptHighMark != null)
+        {
+            disruptHighMark.gameObject.SetActive(
+                blocked == HLManager.Prediction.High
+            );
+        }
+
+        if (disruptLowMark != null)
+        {
+            disruptLowMark.gameObject.SetActive(
+                blocked == HLManager.Prediction.Low
+            );
+        }
+    }
+
+    // =========================
     // 初期化
     // =========================
 
@@ -190,6 +238,13 @@ public class HighLowAbilityManager : MonoBehaviour
 
         if (turnManager != null)
             lastObservedPlayer = turnManager.CurrentPlayer;
+
+        // 妨害×印を非表示
+        if (disruptHighMark != null)
+            disruptHighMark.gameObject.SetActive(false);
+
+        if (disruptLowMark != null)
+            disruptLowMark.gameObject.SetActive(false);
 
         // 革命UIを初期状態に戻す
         if (uiManager != null)
@@ -271,6 +326,9 @@ public class HighLowAbilityManager : MonoBehaviour
         Debug.Log($"PLAYER {targetPlayer} の {randomPrediction} を禁止！");
         Debug.Log($"妨害残り回数：{maxUses - useCounts[index]}");
 
+        // 現在のプレイヤーに合わせて×印を更新
+        RefreshDisruptMarks();
+
         FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
     }
 
@@ -295,6 +353,9 @@ public class HighLowAbilityManager : MonoBehaviour
             return;
 
         blockedPredictions[index] = HLManager.Prediction.None;
+
+        // 妨害解除後に×印を更新
+        RefreshDisruptMarks();
 
         RefreshAbilityButtons();
 
