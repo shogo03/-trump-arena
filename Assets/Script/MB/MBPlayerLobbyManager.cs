@@ -268,6 +268,11 @@ public class MBPlayerLobbyManager : MonoBehaviour
             }
         }
 
+        GameExplanationManager.SelectedGameIndex = 0;
+
+        GameExplanationManager.IsHighLowMode = false;
+
+        // 説明画面へ移動
         SceneManager.LoadScene("GameExplanation");
     }
 

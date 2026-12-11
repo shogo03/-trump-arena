@@ -920,7 +920,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1245682556}
         m_TargetAssemblyTypeName: GameSelectManager, Assembly-CSharp
-        m_MethodName: HighAndLow
+        m_MethodName: HLGameSelect
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

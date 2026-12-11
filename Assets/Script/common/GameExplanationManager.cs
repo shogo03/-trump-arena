@@ -8,6 +8,11 @@ using UnityEngine.Video;
 
 public class GameExplanationManager : MonoBehaviour
 {
+    // 表示するゲームの番号
+    // 0 = メモリーバースト
+    // 1 = ハイアンドロー
+    public static int SelectedGameIndex = 0;
+
     [System.Serializable]
     public class GameExplanationData
     {
@@ -45,13 +50,21 @@ public class GameExplanationManager : MonoBehaviour
 
     private bool[] readyPlayers = new bool[4];
 
+    // ハイアンドローの場合は2人固定
+    public static bool IsHighLowMode = false;
+
+
     private string nextSceneName;
     private bool isLoadingScene;
 
     private void Start()
     {
-        Debug.Log("GameExplanationManager Start 実行！");
-        ShowExplanation(0);
+        Debug.Log(
+            "GameExplanationManager Start 実行！選択番号："
+            + SelectedGameIndex
+        );
+
+        ShowExplanation(SelectedGameIndex);
     }
 
     // 説明画面表示
@@ -79,35 +92,42 @@ public class GameExplanationManager : MonoBehaviour
 
         nextSceneName = data.nextSceneName;
 
-        // 動画設定確認
+        // VideoPlayer確認
         if (videoPlayer == null)
         {
             Debug.LogError("VideoPlayerが設定されていません。");
             return;
         }
 
+        // RawImage確認
         if (explanationImage == null)
         {
             Debug.LogError("RawImageが設定されていません。");
             return;
         }
 
+        // RenderTexture確認
         if (videoPlayer.targetTexture == null)
         {
-            Debug.LogError("VideoPlayerのTarget Textureが設定されていません。");
+            Debug.LogError(
+                "VideoPlayerのTarget Textureが設定されていません。"
+            );
             return;
         }
 
+        // 説明動画確認
         if (data.explanationVideo == null)
         {
-            Debug.LogError("Game Dataに説明動画が設定されていません。");
+            Debug.LogError(
+                "Game Dataに説明動画が設定されていません。"
+            );
             return;
         }
 
         // 前の動画を停止
         videoPlayer.Stop();
 
-        // 動画を設定
+        // 動画設定
         videoPlayer.clip = data.explanationVideo;
         videoPlayer.isLooping = true;
 
@@ -156,10 +176,16 @@ public class GameExplanationManager : MonoBehaviour
             );
         }
 
-        Debug.Log($"説明画面：人間 {humanCount}人 / CPU {cpuCount}人");
+        Debug.Log(
+            $"説明画面：{data.gameTitle} / 人間 {humanCount}人 / CPU {cpuCount}人"
+        );
 
         if (humanCount == 0)
-            Debug.LogWarning("人間プレイヤーがいないため開始できません。");
+        {
+            Debug.LogWarning(
+                "人間プレイヤーがいないため開始できません。"
+            );
+        }
     }
 
     // コントローラー入力
@@ -194,6 +220,7 @@ public class GameExplanationManager : MonoBehaviour
             if (pad.buttonSouth.wasPressedThisFrame)
             {
                 readyPlayers[i] = true;
+
                 UpdateReadyUI(i);
 
                 Debug.Log($"P{i + 1} 準備OK");
@@ -206,14 +233,19 @@ public class GameExplanationManager : MonoBehaviour
     // 参加プレイヤー確認
     private bool IsActivePlayer(int index)
     {
+        if (IsHighLowMode)
+            return index < 2;
+
         return GameSettings.IsActive != null &&
                index < GameSettings.IsActive.Length &&
                GameSettings.IsActive[index];
     }
 
-    // CPU確認
     private bool IsCPUPlayer(int index)
     {
+        if (IsHighLowMode)
+            return false;
+
         return GameSettings.IsCPU != null &&
                index < GameSettings.IsCPU.Length &&
                GameSettings.IsCPU[index];
