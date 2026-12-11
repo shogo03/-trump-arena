@@ -319,6 +319,7 @@ MonoBehaviour:
 
 
 
+
     1   VS    1'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1859d7d9cbd368247b1de26779abff00, type: 2}
@@ -512,12 +513,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1629029380}
+  - {fileID: 1131602951}
   m_Father: {fileID: 1118913405}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 500, y: -90}
-  m_SizeDelta: {x: 560, y: 700}
+  m_AnchoredPosition: {x: 441, y: -103.32}
+  m_SizeDelta: {x: 800, y: 726.63}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &695937492
 MonoBehaviour:
@@ -640,7 +642,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39f9bc1f362878d4cbd15ed14a6323a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameButtonEffect
-  buttonImage: {fileID: 0}
+  buttonImage: {fileID: 1131602952}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   hoverColor: {r: 1, g: 0.82, b: 0.42, a: 1}
   glowColor: {r: 1, g: 0.72, b: 0.2, a: 1}
@@ -784,10 +786,10 @@ RectTransform:
   - {fileID: 2120683181}
   m_Father: {fileID: 1118913405}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0.5}
-  m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -1581, y: -90}
-  m_SizeDelta: {x: 560, y: 700}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -464, y: -103.31622}
+  m_SizeDelta: {x: 800, y: 726.6324}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1106530770
 MonoBehaviour:
@@ -1012,7 +1014,6 @@ RectTransform:
   m_Children:
   - {fileID: 1580444089}
   - {fileID: 695937491}
-  - {fileID: 1131602951}
   - {fileID: 1106530769}
   - {fileID: 1498696736}
   - {fileID: 1891965785}
@@ -1053,12 +1054,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1118913405}
+  m_Father: {fileID: 695937491}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 499, y: 2.8985596}
-  m_SizeDelta: {x: 520, y: 474.2028}
+  m_AnchoredPosition: {x: 4, y: 70}
+  m_SizeDelta: {x: 685, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1131602952
 MonoBehaviour:
@@ -1478,7 +1479,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\n\n\n\n\n\u30BD\u30ED"
+  m_text: "\n\n\n\n\n\n\u30BD\u30ED"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1859d7d9cbd368247b1de26779abff00, type: 2}
   m_sharedMaterial: {fileID: -6511529363218702964, guid: 1859d7d9cbd368247b1de26779abff00, type: 2}
@@ -1720,7 +1721,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2120683180}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1729,8 +1730,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 92.89862}
-  m_SizeDelta: {x: 520, y: 474.2028}
+  m_AnchoredPosition: {x: -2.6, y: 68}
+  m_SizeDelta: {x: 685, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2120683182
 MonoBehaviour:

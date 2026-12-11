@@ -20,6 +20,17 @@ public class HLManager : MonoBehaviour
     [SerializeField] private Button highButton;
     [SerializeField] private Button lowButton;
 
+    [Header("ボタン押下演出")]
+    [SerializeField] private float buttonFlashDuration = 0.5f;
+    [SerializeField, Range(0f, 1f)]
+    private float buttonFlashAlpha = 0.3f;
+
+    private CanvasGroup highButtonCanvasGroup;
+    private CanvasGroup lowButtonCanvasGroup;
+
+    private Coroutine highFlashCoroutine;
+    private Coroutine lowFlashCoroutine;
+
     [Header("ターン管理")]
     [SerializeField] private HighLowTurnManager turnManager;
 
@@ -72,10 +83,32 @@ public class HLManager : MonoBehaviour
     private void Start()
     {
         if (highButton != null)
+        {
             highButton.onClick.AddListener(OnHighButtonClicked);
 
+            highButtonCanvasGroup =
+                highButton.GetComponent<CanvasGroup>();
+
+            if (highButtonCanvasGroup == null)
+            {
+                highButtonCanvasGroup =
+                    highButton.gameObject.AddComponent<CanvasGroup>();
+            }
+        }
+
         if (lowButton != null)
+        {
             lowButton.onClick.AddListener(OnLowButtonClicked);
+
+            lowButtonCanvasGroup =
+                lowButton.GetComponent<CanvasGroup>();
+
+            if (lowButtonCanvasGroup == null)
+            {
+                lowButtonCanvasGroup =
+                    lowButton.gameObject.AddComponent<CanvasGroup>();
+            }
+        }
 
         // タイマー終了イベント登録
         if (timerManager != null)
@@ -105,6 +138,56 @@ public class HLManager : MonoBehaviour
 
         if (turnManager != null)
             turnManager.OnBothPlayersFinished -= HandleBothPlayersFinished;
+    }
+
+    // =========================
+    // ボタン押下演出
+    // =========================
+
+    private void PlayButtonFlash(Prediction prediction)
+    {
+        if (prediction == Prediction.High)
+        {
+            if (highButtonCanvasGroup == null)
+                return;
+
+            if (highFlashCoroutine != null)
+                StopCoroutine(highFlashCoroutine);
+
+            highFlashCoroutine =
+                StartCoroutine(FlashPredictionButton(highButtonCanvasGroup, true));
+        }
+        else if (prediction == Prediction.Low)
+        {
+            if (lowButtonCanvasGroup == null)
+                return;
+
+            if (lowFlashCoroutine != null)
+                StopCoroutine(lowFlashCoroutine);
+
+            lowFlashCoroutine =
+                StartCoroutine(FlashPredictionButton(lowButtonCanvasGroup, false));
+        }
+    }
+
+    private IEnumerator FlashPredictionButton(
+        CanvasGroup targetGroup,
+        bool isHigh)
+    {
+        if (targetGroup == null)
+            yield break;
+
+        targetGroup.alpha = buttonFlashAlpha;
+
+        yield return new WaitForSeconds(buttonFlashDuration);
+
+        if (targetGroup != null)
+            targetGroup.alpha = 1f;
+
+        if (isHigh)
+            highFlashCoroutine = null;
+        else
+            lowFlashCoroutine = null;
     }
 
     // =========================
@@ -154,7 +237,6 @@ public class HLManager : MonoBehaviour
         scoreManager.Initialize();
 
         // タイマー初期化
-        // ここではまだ開始しない
         timerManager.Initialize();
         timerManager.StopTimer();
 
@@ -164,6 +246,13 @@ public class HLManager : MonoBehaviour
         // 革命状態初期化
         revolutionStateInitialized = false;
         CheckRevolutionState();
+
+        // ボタン透明度を初期化
+        if (highButtonCanvasGroup != null)
+            highButtonCanvasGroup.alpha = 1f;
+
+        if (lowButtonCanvasGroup != null)
+            lowButtonCanvasGroup.alpha = 1f;
 
         // カウントダウン開始
         countdownManager.StartCountdown(BeginGameplay);
@@ -187,7 +276,6 @@ public class HLManager : MonoBehaviour
         // 最初のカードを表示
         ShowFirstCard();
 
-        // カードが正常に表示できた場合のみタイマー開始
         if (gameEnded)
             return;
 
@@ -378,6 +466,9 @@ public class HLManager : MonoBehaviour
         }
 
         currentPrediction = prediction;
+
+        // 押したHIGHまたはLOWボタンだけ透明にする
+        PlayButtonFlash(prediction);
 
         Debug.Log($"PLAYER {predictingPlayer} の予想：{prediction}");
 
