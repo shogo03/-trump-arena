@@ -12,6 +12,10 @@ public class HLUIManager : MonoBehaviour
     [SerializeField] private Sprite normalBackground;
     [SerializeField] private Sprite revolutionBackground;
 
+    [Header("革命残りターンUI")]
+    [SerializeField] private GameObject revolutionPanel;
+    [SerializeField] private TextMeshProUGUI revolutionRemainingTurnsText;
+
     [Header("プレイヤー1 能力回数")]
     [SerializeField] private TextMeshProUGUI player1DisruptCount;
     [SerializeField] private TextMeshProUGUI player1RevolutionCount;
@@ -22,6 +26,12 @@ public class HLUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI player2RevolutionCount;
     [SerializeField] private TextMeshProUGUI player2DoubleUpCount;
 
+    private void Awake()
+    {
+        // ゲーム開始時は革命UIを非表示
+        HideRevolutionRemainingTurns();
+    }
+
     // 革命状態に応じて背景を変更
     public void SetRevolutionBackground(bool isRevolution)
     {
@@ -30,6 +40,26 @@ public class HLUIManager : MonoBehaviour
         backgroundImage.sprite = isRevolution
             ? revolutionBackground
             : normalBackground;
+    }
+
+    // 革命残りターン数を表示・更新
+    public void UpdateRevolutionRemainingTurns(int remainingTurns)
+    {
+        if (revolutionPanel == null ||
+            revolutionRemainingTurnsText == null)
+            return;
+
+        revolutionPanel.SetActive(true);
+
+        revolutionRemainingTurnsText.text =
+            "残りターン：" + remainingTurns;
+    }
+
+    // 革命終了時にPanelを非表示
+    public void HideRevolutionRemainingTurns()
+    {
+        if (revolutionPanel != null)
+            revolutionPanel.SetActive(false);
     }
 
     // 能力使用回数を表示
