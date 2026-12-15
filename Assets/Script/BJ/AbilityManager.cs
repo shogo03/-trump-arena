@@ -29,6 +29,9 @@ public class BJAbilityManager : MonoBehaviour
     // ディーラーが17以上か分かる
     public bool[] hasDealerInfo = new bool[3];
 
+    // 自分以外ドローなし
+    public bool[] hasNoDrawOthers = new bool[3];
+
     // 能力を使用する
     public bool UseNewAbility(int abilityIndex, int player)
     {
@@ -248,6 +251,37 @@ public class BJAbilityManager : MonoBehaviour
         Debug.Log(
             "P" + (playerIndex + 1) +
             " ディーラー情報を使用！"
+        );
+
+        return true;
+    }
+
+    public void AddNoDrawOthers(int playerIndex)
+    {
+        if (playerIndex < 0 || playerIndex >= 3)
+            return;
+
+        hasNoDrawOthers[playerIndex] = true;
+
+        Debug.Log(
+            "P" + (playerIndex + 1) +
+            " 自分以外ドローなしを購入！"
+        );
+    }
+
+    public bool UseNoDrawOthers(int playerIndex)
+    {
+        if (playerIndex < 0 || playerIndex >= 3)
+            return false;
+
+        if (!hasNoDrawOthers[playerIndex])
+            return false;
+
+        hasNoDrawOthers[playerIndex] = false;
+
+        Debug.Log(
+            "P" + (playerIndex + 1) +
+            " 自分以外ドローなしを使用！"
         );
 
         return true;

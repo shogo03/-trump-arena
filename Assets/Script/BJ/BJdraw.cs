@@ -1411,6 +1411,8 @@ public class BJdraw : MonoBehaviour
         Debug.Log("P3が強制引き直しを発動！P1・P2にカードを配りました！");
     }
 
+
+
     public void ForceRedrawCurrentPlayer()
     {
         int turn = turnManager.GetCurrentTurn();
