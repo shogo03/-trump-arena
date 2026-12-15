@@ -661,6 +661,8 @@ GameObject:
   - component: {fileID: 97632813}
   - component: {fileID: 97632812}
   - component: {fileID: 97632811}
+  - component: {fileID: 97632814}
+  - component: {fileID: 97632815}
   m_Layer: 5
   m_Name: ShuffleButton3
   m_TagString: Untagged
@@ -769,6 +771,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 97632809}
   m_CullTransparentMesh: 1
+--- !u!114 &97632814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 97632809}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &97632815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 97632809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &120413381
 GameObject:
   m_ObjectHideFlags: 0
@@ -1041,6 +1069,8 @@ GameObject:
   - component: {fileID: 246292260}
   - component: {fileID: 246292259}
   - component: {fileID: 246292258}
+  - component: {fileID: 246292261}
+  - component: {fileID: 246292262}
   m_Layer: 5
   m_Name: RandomButton3
   m_TagString: Untagged
@@ -1149,6 +1179,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 246292256}
   m_CullTransparentMesh: 1
+--- !u!114 &246292261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 246292256}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &246292262
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 246292256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &252949336
 GameObject:
   m_ObjectHideFlags: 0
@@ -1477,6 +1533,7 @@ GameObject:
   - component: {fileID: 369834736}
   - component: {fileID: 369834735}
   - component: {fileID: 369834734}
+  - component: {fileID: 369834737}
   m_Layer: 5
   m_Name: ShuffleButton
   m_TagString: Untagged
@@ -1585,6 +1642,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 369834732}
   m_CullTransparentMesh: 1
+--- !u!114 &369834737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 369834732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &403018805
 GameObject:
   m_ObjectHideFlags: 0
@@ -1597,6 +1667,8 @@ GameObject:
   - component: {fileID: 403018809}
   - component: {fileID: 403018808}
   - component: {fileID: 403018807}
+  - component: {fileID: 403018810}
+  - component: {fileID: 403018811}
   m_Layer: 5
   m_Name: ShuffleButton2
   m_TagString: Untagged
@@ -1705,6 +1777,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 403018805}
   m_CullTransparentMesh: 1
+--- !u!114 &403018810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403018805}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &403018811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403018805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &426111857
 GameObject:
   m_ObjectHideFlags: 0
@@ -1861,7 +1959,6 @@ MonoBehaviour:
   cardPrefab: {fileID: 8356994227912987825, guid: adf4c390e25c46248a2692b5b92b8433, type: 3}
   backImage: {fileID: 6785808537490883368, guid: e1f3e3c372788cb499b4dc9bc126a335, type: 3}
   cardArea: {fileID: 78408869}
-  cardCount: 20
   flipBackDelay: 1
   matchedDisplayTime: 1
   gatherDuration: 0.4
@@ -2031,6 +2128,7 @@ GameObject:
   - component: {fileID: 496783260}
   - component: {fileID: 496783259}
   - component: {fileID: 496783258}
+  - component: {fileID: 496783261}
   m_Layer: 5
   m_Name: RandomButton
   m_TagString: Untagged
@@ -2139,6 +2237,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 496783256}
   m_CullTransparentMesh: 1
+--- !u!114 &496783261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496783256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &501933214
 GameObject:
   m_ObjectHideFlags: 0
@@ -2849,6 +2960,8 @@ GameObject:
   - component: {fileID: 749448193}
   - component: {fileID: 749448192}
   - component: {fileID: 749448191}
+  - component: {fileID: 749448194}
+  - component: {fileID: 749448195}
   m_Layer: 5
   m_Name: RandomButton2
   m_TagString: Untagged
@@ -2957,6 +3070,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 749448189}
   m_CullTransparentMesh: 1
+--- !u!114 &749448194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 749448189}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &749448195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 749448189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &925759134
 GameObject:
   m_ObjectHideFlags: 0
@@ -3044,6 +3183,8 @@ GameObject:
   - component: {fileID: 1018162533}
   - component: {fileID: 1018162532}
   - component: {fileID: 1018162531}
+  - component: {fileID: 1018162534}
+  - component: {fileID: 1018162535}
   m_Layer: 5
   m_Name: RandomButton4
   m_TagString: Untagged
@@ -3152,6 +3293,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1018162529}
   m_CullTransparentMesh: 1
+--- !u!114 &1018162534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018162529}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &1018162535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018162529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &1109911132
 GameObject:
   m_ObjectHideFlags: 0
@@ -3426,6 +3593,8 @@ GameObject:
   - component: {fileID: 1277555420}
   - component: {fileID: 1277555419}
   - component: {fileID: 1277555418}
+  - component: {fileID: 1277555421}
+  - component: {fileID: 1277555422}
   m_Layer: 5
   m_Name: SkipButton3
   m_TagString: Untagged
@@ -3534,6 +3703,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1277555416}
   m_CullTransparentMesh: 1
+--- !u!114 &1277555421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1277555416}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &1277555422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1277555416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &1351746311
 GameObject:
   m_ObjectHideFlags: 0
@@ -4444,6 +4639,8 @@ GameObject:
   - component: {fileID: 1669355236}
   - component: {fileID: 1669355235}
   - component: {fileID: 1669355234}
+  - component: {fileID: 1669355237}
+  - component: {fileID: 1669355238}
   m_Layer: 5
   m_Name: SkipButton4
   m_TagString: Untagged
@@ -4552,6 +4749,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1669355232}
   m_CullTransparentMesh: 1
+--- !u!114 &1669355237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669355232}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &1669355238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669355232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &1678539939
 GameObject:
   m_ObjectHideFlags: 0
@@ -4944,6 +5167,8 @@ GameObject:
   - component: {fileID: 1799991818}
   - component: {fileID: 1799991817}
   - component: {fileID: 1799991816}
+  - component: {fileID: 1799991819}
+  - component: {fileID: 1799991820}
   m_Layer: 5
   m_Name: SkipButton2
   m_TagString: Untagged
@@ -5052,6 +5277,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1799991814}
   m_CullTransparentMesh: 1
+--- !u!114 &1799991819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799991814}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &1799991820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799991814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &1829040464
 GameObject:
   m_ObjectHideFlags: 0
@@ -6132,6 +6383,7 @@ GameObject:
   - component: {fileID: 2073086361}
   - component: {fileID: 2073086360}
   - component: {fileID: 2073086359}
+  - component: {fileID: 2073086362}
   m_Layer: 5
   m_Name: SkipButton
   m_TagString: Untagged
@@ -6240,6 +6492,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2073086357}
   m_CullTransparentMesh: 1
+--- !u!114 &2073086362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2073086357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1 &2132996462
 GameObject:
   m_ObjectHideFlags: 0
@@ -6331,6 +6596,8 @@ GameObject:
   - component: {fileID: 2142201296}
   - component: {fileID: 2142201295}
   - component: {fileID: 2142201294}
+  - component: {fileID: 2142201297}
+  - component: {fileID: 2142201298}
   m_Layer: 5
   m_Name: ShuffleButton4
   m_TagString: Untagged
@@ -6439,6 +6706,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142201292}
   m_CullTransparentMesh: 1
+--- !u!114 &2142201297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142201292}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4d696eb9dfeb458b4dcb721de0ed6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityButtonHover
+  scaleMultiplier: 1.5
+--- !u!114 &2142201298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142201292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f98f7e0ba477b4c93080756fab0a4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  scaleMultiplier: 1.2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

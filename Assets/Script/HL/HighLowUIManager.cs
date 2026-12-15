@@ -52,7 +52,7 @@ public class HLUIManager : MonoBehaviour
         revolutionPanel.SetActive(true);
 
         revolutionRemainingTurnsText.text =
-            "残りターン：" + remainingTurns;
+            "革命ターン：" + remainingTurns;
     }
 
     // 革命終了時にPanelを非表示

@@ -36,35 +36,27 @@ public class HighLowAbilityManager : MonoBehaviour
     [Header("革命設定")]
     [SerializeField] private int revolutionDuration = 10;
 
-    // 妨害使用回数
+    [Header("能力演出")]
+    [SerializeField] private HighLowAbilityEffectUI effectUI;
+
     private int[] useCounts = new int[2];
 
-    // 妨害対象
     private HLManager.Prediction[] blockedPredictions =
         new HLManager.Prediction[2];
 
-    // 革命使用回数
     private int[] revolutionUseCounts = new int[2];
-
-    // ダブルアップ使用回数
     private int[] doubleUpUseCounts = new int[2];
 
-    // ダブルアップ状態
     private bool[] doubleUpActive = new bool[2];
-
-    // 各プレイヤーの能力使用状態
     private bool[] abilityUsedThisTurn = new bool[2];
 
-    // 革命状態
     private bool isRevolutionActive;
     private int revolutionPlayer;
     private int revolutionRemainingTurns;
 
-    // 革命返し予約
     private bool pendingRevolutionEnd;
     private int pendingRevolutionEndPlayer;
 
-    // ターン監視
     private int lastObservedPlayer;
 
     public int Player1Uses => useCounts[0];
@@ -78,7 +70,6 @@ public class HighLowAbilityManager : MonoBehaviour
 
     public bool IsRevolutionActive => isRevolutionActive;
     public int RevolutionRemainingTurns => revolutionRemainingTurns;
-
     public bool ShouldReverseHighLow => isRevolutionActive;
 
     private void Start()
@@ -104,7 +95,6 @@ public class HighLowAbilityManager : MonoBehaviour
         if (turnManager != null)
             lastObservedPlayer = turnManager.CurrentPlayer;
 
-        // 最初は×印を非表示
         if (disruptHighMark != null)
             disruptHighMark.gameObject.SetActive(false);
 
@@ -125,7 +115,6 @@ public class HighLowAbilityManager : MonoBehaviour
         {
             lastObservedPlayer = currentPlayer;
 
-            // プレイヤーが変わったら妨害×印を更新
             RefreshDisruptMarks();
 
             if (isRevolutionActive && !pendingRevolutionEnd)
@@ -134,14 +123,10 @@ public class HighLowAbilityManager : MonoBehaviour
 
                 Debug.Log($"革命残りターン：{revolutionRemainingTurns}");
 
-                // 残りターン表示を更新
-                if (revolutionRemainingTurns > 0)
+                if (revolutionRemainingTurns > 0 && uiManager != null)
                 {
-                    if (uiManager != null)
-                    {
-                        uiManager.UpdateRevolutionRemainingTurns(
-                            revolutionRemainingTurns);
-                    }
+                    uiManager.UpdateRevolutionRemainingTurns(
+                        revolutionRemainingTurns);
                 }
 
                 if (revolutionRemainingTurns <= 0)
@@ -173,10 +158,6 @@ public class HighLowAbilityManager : MonoBehaviour
             player2DoubleupButton.onClick.RemoveListener(DoubleupAbility);
     }
 
-    // =========================
-    // 妨害×印の表示更新
-    // =========================
-
     private void RefreshDisruptMarks()
     {
         if (turnManager == null)
@@ -193,41 +174,29 @@ public class HighLowAbilityManager : MonoBehaviour
         if (disruptHighMark != null)
         {
             disruptHighMark.gameObject.SetActive(
-                blocked == HLManager.Prediction.High
-            );
+                blocked == HLManager.Prediction.High);
         }
 
         if (disruptLowMark != null)
         {
             disruptLowMark.gameObject.SetActive(
-                blocked == HLManager.Prediction.Low
-            );
+                blocked == HLManager.Prediction.Low);
         }
     }
 
-    // =========================
-    // 初期化
-    // =========================
-
     public void Initialize()
     {
-        useCounts[0] = 0;
-        useCounts[1] = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            useCounts[i] = 0;
+            revolutionUseCounts[i] = 0;
+            doubleUpUseCounts[i] = 0;
 
-        revolutionUseCounts[0] = 0;
-        revolutionUseCounts[1] = 0;
+            doubleUpActive[i] = false;
+            abilityUsedThisTurn[i] = false;
 
-        doubleUpUseCounts[0] = 0;
-        doubleUpUseCounts[1] = 0;
-
-        doubleUpActive[0] = false;
-        doubleUpActive[1] = false;
-
-        abilityUsedThisTurn[0] = false;
-        abilityUsedThisTurn[1] = false;
-
-        blockedPredictions[0] = HLManager.Prediction.None;
-        blockedPredictions[1] = HLManager.Prediction.None;
+            blockedPredictions[i] = HLManager.Prediction.None;
+        }
 
         isRevolutionActive = false;
         revolutionPlayer = 0;
@@ -239,35 +208,29 @@ public class HighLowAbilityManager : MonoBehaviour
         if (turnManager != null)
             lastObservedPlayer = turnManager.CurrentPlayer;
 
-        // 妨害×印を非表示
         if (disruptHighMark != null)
             disruptHighMark.gameObject.SetActive(false);
 
         if (disruptLowMark != null)
             disruptLowMark.gameObject.SetActive(false);
 
-        // 革命UIを初期状態に戻す
         if (uiManager != null)
         {
             uiManager.SetRevolutionBackground(false);
             uiManager.HideRevolutionRemainingTurns();
         }
 
+        if (effectUI != null)
+            effectUI.ClearEffects();
+
         RefreshAbilityButtons();
 
         Debug.Log("能力を初期化しました。");
     }
 
-    // =========================
-    // 能力使用チェック
-    // =========================
-
     private bool CanUseAbility(int player)
     {
-        if (player < 1 || player > 2)
-            return false;
-
-        if (turnManager == null)
+        if (player < 1 || player > 2 || turnManager == null)
             return false;
 
         int index = player - 1;
@@ -326,7 +289,6 @@ public class HighLowAbilityManager : MonoBehaviour
         Debug.Log($"PLAYER {targetPlayer} の {randomPrediction} を禁止！");
         Debug.Log($"妨害残り回数：{maxUses - useCounts[index]}");
 
-        // 現在のプレイヤーに合わせて×印を更新
         RefreshDisruptMarks();
 
         FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
@@ -354,9 +316,7 @@ public class HighLowAbilityManager : MonoBehaviour
 
         blockedPredictions[index] = HLManager.Prediction.None;
 
-        // 妨害解除後に×印を更新
         RefreshDisruptMarks();
-
         RefreshAbilityButtons();
 
         FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
@@ -383,14 +343,11 @@ public class HighLowAbilityManager : MonoBehaviour
         if (revolutionUseCounts[index] >= maxRevolutionUses)
             return;
 
-        // 革命中の場合
         if (isRevolutionActive)
         {
-            // 革命を発動した本人は解除できない
             if (currentPlayer == revolutionPlayer)
                 return;
 
-            // すでに革命返しが予約されている
             if (pendingRevolutionEnd)
                 return;
 
@@ -406,11 +363,9 @@ public class HighLowAbilityManager : MonoBehaviour
             Debug.Log($"革命返し残り使用回数：{maxRevolutionUses - revolutionUseCounts[index]}");
 
             RefreshAbilityButtons();
-
             return;
         }
 
-        // 通常状態から革命を発動
         revolutionUseCounts[index]++;
 
         isRevolutionActive = true;
@@ -419,11 +374,9 @@ public class HighLowAbilityManager : MonoBehaviour
 
         ConsumeAbility(currentPlayer);
 
-        // 革命UIを表示
         if (uiManager != null)
         {
             uiManager.SetRevolutionBackground(true);
-
             uiManager.UpdateRevolutionRemainingTurns(
                 revolutionRemainingTurns);
         }
@@ -436,10 +389,6 @@ public class HighLowAbilityManager : MonoBehaviour
         FindAnyObjectByType<HLManager>()?.RefreshPredictionButtons();
     }
 
-    // =========================
-    // 2人の予想結果が処理された後
-    // =========================
-
     public void OnPredictionsResolved()
     {
         abilityUsedThisTurn[0] = false;
@@ -448,16 +397,11 @@ public class HighLowAbilityManager : MonoBehaviour
         if (pendingRevolutionEnd)
         {
             Debug.Log($"PLAYER {pendingRevolutionEndPlayer} の革命返しを反映！");
-
             EndRevolution();
         }
 
         RefreshAbilityButtons();
     }
-
-    // =========================
-    // 革命終了
-    // =========================
 
     private void EndRevolution()
     {
@@ -468,7 +412,6 @@ public class HighLowAbilityManager : MonoBehaviour
         pendingRevolutionEnd = false;
         pendingRevolutionEndPlayer = 0;
 
-        // 革命UIを非表示にして背景を戻す
         if (uiManager != null)
         {
             uiManager.SetRevolutionBackground(false);
@@ -506,6 +449,9 @@ public class HighLowAbilityManager : MonoBehaviour
 
         ConsumeAbility(currentPlayer);
 
+        if (effectUI != null)
+            effectUI.ShowDoubleUp();
+
         Debug.Log($"PLAYER {currentPlayer} がダブルアップを発動！");
         Debug.Log($"残り使用回数：{maxDoubleUpUses - doubleUpUseCounts[index]}");
     }
@@ -526,6 +472,13 @@ public class HighLowAbilityManager : MonoBehaviour
         doubleUpActive[player - 1] = false;
     }
 
+    // HLManagerから結果演出を呼び出す
+    public void ShowDoubleUpResultEffect(int player, bool isCorrect)
+    {
+        if (effectUI != null)
+            effectUI.ShowDoubleUpResult(player, isCorrect);
+    }
+
     // =========================
     // 能力使用回数表示更新
     // =========================
@@ -535,31 +488,23 @@ public class HighLowAbilityManager : MonoBehaviour
         if (uiManager == null)
             return;
 
-        // プレイヤー1
         uiManager.UpdateAbilityCount(
-            1, "Disrupt",
-            maxUses - useCounts[0]);
+            1, "Disrupt", maxUses - useCounts[0]);
 
         uiManager.UpdateAbilityCount(
-            1, "Revolution",
-            maxRevolutionUses - revolutionUseCounts[0]);
+            1, "Revolution", maxRevolutionUses - revolutionUseCounts[0]);
 
         uiManager.UpdateAbilityCount(
-            1, "DoubleUp",
-            maxDoubleUpUses - doubleUpUseCounts[0]);
-
-        // プレイヤー2
-        uiManager.UpdateAbilityCount(
-            2, "Disrupt",
-            maxUses - useCounts[1]);
+            1, "DoubleUp", maxDoubleUpUses - doubleUpUseCounts[0]);
 
         uiManager.UpdateAbilityCount(
-            2, "Revolution",
-            maxRevolutionUses - revolutionUseCounts[1]);
+            2, "Disrupt", maxUses - useCounts[1]);
 
         uiManager.UpdateAbilityCount(
-            2, "DoubleUp",
-            maxDoubleUpUses - doubleUpUseCounts[1]);
+            2, "Revolution", maxRevolutionUses - revolutionUseCounts[1]);
+
+        uiManager.UpdateAbilityCount(
+            2, "DoubleUp", maxDoubleUpUses - doubleUpUseCounts[1]);
     }
 
     // =========================
@@ -568,7 +513,6 @@ public class HighLowAbilityManager : MonoBehaviour
 
     public void RefreshAbilityButtons()
     {
-        // 能力回数表示を更新
         RefreshAbilityCountDisplay();
 
         if (turnManager == null)
@@ -577,7 +521,6 @@ public class HighLowAbilityManager : MonoBehaviour
         int currentPlayer = turnManager.CurrentPlayer;
 
         bool validPlayer = currentPlayer >= 1 && currentPlayer <= 2;
-
         bool canUse = validPlayer && CanUseAbility(currentPlayer);
 
         if (player1DisruptButton != null)

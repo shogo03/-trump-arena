@@ -8,7 +8,7 @@ public class ButtonHover : MonoBehaviour,
     IPointerExitHandler
 {
     [Header("ホバー設定")]
-    [SerializeField] private float scaleMultiplier = 0.5f;
+    [SerializeField] private float scaleMultiplier = 1.2f;
 
 
     private RectTransform rectTransform;
