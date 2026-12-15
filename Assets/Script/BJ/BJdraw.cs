@@ -92,12 +92,7 @@ public class BJdraw : MonoBehaviour
 
     public void DrawCard()
     {
-        // 強制追加されたカードを表向きにする
-        if (!isInitialDeal && forceCardHidden1)
-        {
-            cardManager.RevealCards(cardManager.hand, handArea);
-            forceCardHidden1 = false;
-        }
+        
 
         if (!isInitialDeal && turnManager.GetCurrentTurn() != 1)
         {
@@ -161,12 +156,6 @@ public class BJdraw : MonoBehaviour
 
     public void DrawCard2()
     {
-        // 強制追加されたカードを表向きにする
-        if (!isInitialDeal && forceCardHidden2)
-        {
-            cardManager.RevealCards(cardManager.hand2, handArea2);
-            forceCardHidden2 = false;
-        }
 
         if (!isInitialDeal && turnManager.GetCurrentTurn() != 2)
         {
@@ -218,12 +207,6 @@ public class BJdraw : MonoBehaviour
 
     public void DrawCard3()
     {
-        // 強制追加されたカードを表向きにする
-        if (!isInitialDeal && forceCardHidden3)
-        {
-            cardManager.RevealCards(cardManager.hand3, handArea3);
-            forceCardHidden3 = false;
-        }
 
         if (!isInitialDeal && turnManager.GetCurrentTurn() != 3)
         {
@@ -707,6 +690,8 @@ public class BJdraw : MonoBehaviour
                 cursorManager.SetTurnCursor(0);
             }
 
+            
+
             Debug.Log("全員終了！ディーラーのターン！");
             DealerTurn();
             return;
@@ -716,6 +701,23 @@ public class BJdraw : MonoBehaviour
         if (cursorManager != null)
         {
             cursorManager.SetTurnCursor(nextTurn);
+        }
+
+        // 強制追加されたカードを本人のターン開始時に表向きにする
+        if (nextTurn == 1 && forceCardHidden1)
+        {
+            cardManager.RevealCards(cardManager.hand, handArea);
+            forceCardHidden1 = false;
+        }
+        else if (nextTurn == 2 && forceCardHidden2)
+        {
+            cardManager.RevealCards(cardManager.hand2, handArea2);
+            forceCardHidden2 = false;
+        }
+        else if (nextTurn == 3 && forceCardHidden3)
+        {
+            cardManager.RevealCards(cardManager.hand3, handArea3);
+            forceCardHidden3 = false;
         }
 
         Debug.Log("プレイヤー" + nextTurn + "のターン！");
@@ -774,6 +776,10 @@ public class BJdraw : MonoBehaviour
         cardManager.ClearCards(handArea);
         cardManager.ClearCards(handArea2);
         cardManager.ClearCards(handArea3);
+
+        forceCardHidden1 = false;
+        forceCardHidden2 = false;
+        forceCardHidden3 = false;
 
         // ディーラーの手札をリセット
         bjDealer.ResetDealer();
