@@ -59,12 +59,11 @@ public class HLResult : MonoBehaviour
             ranking.Add(i);
         }
 
+        // スコアの高い順に並べる
         ranking.Sort((a, b) =>
             scores[b].CompareTo(scores[a]));
 
         StringBuilder sb = new StringBuilder();
-
-      
 
         int previousScore = -1;
         int rank = 0;
@@ -82,21 +81,25 @@ public class HLResult : MonoBehaviour
 
             previousScore = score;
 
+            // 順位表記
             string rankText = rank switch
             {
                 1 => "1st",
                 2 => "2nd",
+                3 => "3rd",
                 _ => $"{rank}th"
             };
 
+            // スコア表示
             sb.AppendLine(
-                $"{rankText}  {GetPlayerName(playerIndex + 1)}      {score} pt"
+                $"{rankText} {GetPlayerName(playerIndex + 1)} : {score:00}pt"
             );
 
+            // CPUの場合は難易度も表示
             if (GameSettings.IsCPU[playerIndex])
             {
                 sb.AppendLine(
-                    $"      {GetCPULevelName(playerIndex)}"
+                    $"    {GetCPULevelName(playerIndex)}"
                 );
             }
         }

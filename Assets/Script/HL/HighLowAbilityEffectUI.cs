@@ -73,7 +73,7 @@ public class HighLowAbilityEffectUI : MonoBehaviour
     public void ShowDoubleUp()
     {
         EnqueueEffect(
-            "DOUBLE UP!",
+            "DOUBLE UP発動!",
             new Color(0.15f, 0.15f, 0.3f, 1f)
         );
     }
