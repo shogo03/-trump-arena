@@ -81,6 +81,8 @@ public class BJdraw : MonoBehaviour
     public BJAbilityManager abilityManager;
     public BJCursorManager cursorManager;
 
+    public StoreUI storeUI;
+
     [Header("プレイヤーUI")]
     public GameObject player2UI;
     public GameObject player3UI;
@@ -608,7 +610,9 @@ public class BJdraw : MonoBehaviour
     void Start()
     {
         UpdatePlayerUI();
-        StartGame();
+
+        // ラウンド開始時にストアを開く
+        storeUI.StartPurchasePhase();
     }
 
     void CheckAllStand()
@@ -618,7 +622,6 @@ public class BJdraw : MonoBehaviour
             DealerTurn();
         }
     }
-
 
     void DealerTurn()
     {
@@ -801,8 +804,10 @@ public class BJdraw : MonoBehaviour
         {
             abilityManager.ResetBustGuardActive();
             abilityManager.ResetNewAbilities();
-            moneyManager.ResetPurchasedAbilities();
         }
+
+        // 購入済みフラグをリセット
+        moneyManager.ResetPurchasedAbilities();
 
         // 引き直し能力の使用状態をリセット
         hasHit1 = false;
@@ -830,7 +835,7 @@ public class BJdraw : MonoBehaviour
         }
 
         // 次のラウンド開始
-        StartGame();
+        storeUI.StartPurchasePhase();
     }
 
     void ShowFinalResult()
