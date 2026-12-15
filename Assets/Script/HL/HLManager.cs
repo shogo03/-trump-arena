@@ -537,6 +537,7 @@ public class HLManager : MonoBehaviour
     // 正解判定・ポイント計算
     // =========================
 
+
     private void CheckPredictions(HighLowDeck.CardData nextCard)
     {
         int oldNumber = previousCard.number;
@@ -551,7 +552,6 @@ public class HLManager : MonoBehaviour
         if (newNumber == oldNumber)
         {
             correctPrediction = Prediction.High;
-
             Debug.Log("同じ数字！HIGHが正解！");
         }
         else
@@ -597,6 +597,9 @@ public class HLManager : MonoBehaviour
                 Debug.Log("PLAYER 1 ダブルアップ失敗！ -2ポイント");
             }
 
+            // 結果演出を表示
+            abilityManager.ShowDoubleUpResultEffect(1, player1Correct);
+
             abilityManager.ClearDoubleUp(1);
         }
         else
@@ -630,6 +633,9 @@ public class HLManager : MonoBehaviour
                 Debug.Log("PLAYER 2 ダブルアップ失敗！ -2ポイント");
             }
 
+            // 結果演出を表示
+            abilityManager.ShowDoubleUpResultEffect(2, player2Correct);
+
             abilityManager.ClearDoubleUp(2);
         }
         else
@@ -653,6 +659,7 @@ public class HLManager : MonoBehaviour
 
         Debug.Log("2人分の得点計算が完了しました。");
     }
+
 
     // =========================
     // 革命背景管理
