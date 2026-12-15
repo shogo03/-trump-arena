@@ -672,6 +672,48 @@ public class MoneyManager : MonoBehaviour
         UpdateUI();
     }
 
+    public void BuyNoDrawOthers()
+    {
+        int price = 300;
+        int player = currentShopPlayer;
+
+        if (player < 1 || player > 3)
+            return;
+
+        int index = player - 1;
+
+        // すでに購入済み
+        if (abilityManager.hasNoDrawOthers[index])
+            return;
+
+        if (player == 1)
+        {
+            if (money1 < price)
+                return;
+
+            money1 -= price;
+        }
+        else if (player == 2)
+        {
+            if (money2 < price)
+                return;
+
+            money2 -= price;
+        }
+        else if (player == 3)
+        {
+            if (money3 < price)
+                return;
+
+            money3 -= price;
+        }
+
+        abilityManager.AddNoDrawOthers(index);
+
+        Debug.Log("P" + player + " 自分以外ドローなしを購入！");
+        UpdateUI();
+    }
+
     // ディーラー情報を購入
     public void BuyDealerInfo()
     {
