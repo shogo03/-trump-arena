@@ -66,10 +66,49 @@ public class ResultManager : MonoBehaviour
     }
 
     // リトライ
+
+    // リトライ
     public void RetryGame()
     {
+        MoneyManager money = MoneyManager.Instance;
+
+        if (money != null)
+        {
+            // 勝ち金UPのレベルをリセット
+            money.winStage1 = 0;
+            money.winStage2 = 0;
+            money.winStage3 = 0;
+
+            // 掛け金UPのレベルをリセット
+            money.betUpStage1 = 0;
+            money.betUpStage2 = 0;
+            money.betUpStage3 = 0;
+
+            // 能力管理もリセット
+            BJAbilityManager ability = FindAnyObjectByType<BJAbilityManager>();
+
+            if (ability != null)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    ability.winMoneyLevel[i] = 0;
+                    ability.betLimitLevel[i] = 0;
+
+                    ability.bustGuardCount[i] = 0;
+                    ability.bustGuardActive[i] = false;
+
+                    ability.hasRedraw[i] = false;
+                    ability.hasForceRedraw[i] = false;
+                    ability.hasDealerInfo[i] = false;
+                }
+            }
+
+            Debug.Log("リトライ：能力をすべて初期化しました！");
+        }
+
         SceneManager.LoadScene(gameSceneName);
     }
+
 
     // タイトルに戻る
     public void ReturnToTitle()

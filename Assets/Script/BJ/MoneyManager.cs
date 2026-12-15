@@ -13,8 +13,18 @@ public class MoneyManager : MonoBehaviour
     public int money2 = 1000;
     public int money3 = 1000;
 
-    // ベット額
+    // ポイント
+    public int point1 = 30;
+    public int point2 = 30;
+    public int point3 = 30;
 
+    // 能力の購入済みフラグ（全プレイヤー共通）
+    public bool[] purchasedAbilities = new bool[6];
+
+    // 能力の購入価格
+    public int[] abilityPrices = { 30, 40, 60, 40, 60, 70 };
+    
+    // ベット額
     public int bet1 = 0;
     public int bet2 = 0;
     public int bet3 = 0;
@@ -27,6 +37,11 @@ public class MoneyManager : MonoBehaviour
     public TMP_Text moneyText1;
     public TMP_Text moneyText2;
     public TMP_Text moneyText3;
+
+    // ポイント表示
+    public TMP_Text pointText1;
+    public TMP_Text pointText2;
+    public TMP_Text pointText3;
 
     // 勝ち金UPの段階
     public int winStage1 = 0;
@@ -133,6 +148,18 @@ public class MoneyManager : MonoBehaviour
 
         int reward = bet + Mathf.RoundToInt(bet * multipliers[stage]);
 
+        // 能力0：自分以外の勝ち金を半分にする
+        if (abilityManager != null)
+        {
+            int abilityUser = abilityManager.GetAbilityUser(0);
+
+            if (abilityUser != 0 && abilityUser != player)
+            {
+                reward = bet + (reward - bet) / 2;
+                Debug.Log("P" + abilityUser + "の能力でP" + player + "の報酬が半分になった！");
+            }
+        }
+
         if (player == 1) money1 += reward;
         else if (player == 2) money2 += reward;
         else if (player == 3) money3 += reward;
@@ -140,6 +167,7 @@ public class MoneyManager : MonoBehaviour
         Debug.Log("P" + player + " 勝ち！報酬：" + reward);
         UpdateUI();
     }
+
 
     // 負け
     public void Lose(int player)
@@ -296,8 +324,22 @@ public class MoneyManager : MonoBehaviour
 
         UpdateUI();
     }
-    // UI更新
 
+    public void ChangeBet(int player, int amount)
+    {
+        int limit = GetBetLimit(player);
+
+        if (player == 1)
+            bet1 = Mathf.Clamp(bet1 + amount, 0, limit);
+        else if (player == 2)
+            bet2 = Mathf.Clamp(bet2 + amount, 0, limit);
+        else if (player == 3)
+            bet3 = Mathf.Clamp(bet3 + amount, 0, limit);
+
+        UpdateUI();
+    }
+
+    // UI更新
     void UpdateUI()
     {
         if (moneyText1 != null)
@@ -308,6 +350,15 @@ public class MoneyManager : MonoBehaviour
 
         if (moneyText3 != null)
             moneyText3.text = "Money: " + money3 + "\nBET: " + bet3;
+
+        if (pointText1 != null)
+            pointText1.text = "POINT: " + point1;
+
+        if (pointText2 != null)
+            pointText2.text = "POINT: " + point2;
+
+        if (pointText3 != null)
+            pointText3.text = "POINT: " + point3;
     }
 
     public void BuyWinUp()
@@ -352,6 +403,119 @@ public class MoneyManager : MonoBehaviour
     {
         currentShopPlayer = player;
         Debug.Log("P" + player + " のショップを開きました");
+    }
+
+    // 能力購入の順番を決める
+    public int[] GetAbilityPurchaseOrder(bool[] activePlayers)
+    {
+        int[] order = new int[3];
+        int count = 0;
+
+        for (int i = 0; i < 3; i++)
+        {
+            if (activePlayers[i])
+                order[count++] = i + 1;
+        }
+
+        System.Array.Sort(order, 0, count,
+            System.Collections.Generic.Comparer<int>.Create((a, b) =>
+            {
+                int moneyA = a == 1 ? money1 : a == 2 ? money2 : money3;
+                int moneyB = b == 1 ? money1 : b == 2 ? money2 : money3;
+
+                if (moneyA != moneyB)
+                    return moneyA.CompareTo(moneyB);
+
+                int pointA = a == 1 ? point1 : a == 2 ? point2 : point3;
+                int pointB = b == 1 ? point1 : b == 2 ? point2 : point3;
+
+                if (pointA != pointB)
+                    return pointA.CompareTo(pointB);
+
+                return a.CompareTo(b);
+            }));
+
+        return order;
+    }
+
+    // ポイントを消費する
+    public bool TrySpendPoints(int player, int price)
+    {
+        if (player == 1)
+        {
+            if (point1 < price) return false;
+            point1 -= price;
+        }
+        else if (player == 2)
+        {
+            if (point2 < price) return false;
+            point2 -= price;
+        }
+        else if (player == 3)
+        {
+            if (point3 < price) return false;
+            point3 -= price;
+        }
+        else
+        {
+            return false;
+        }
+
+        UpdateUI();
+        return true;
+    }
+
+    // 能力を購入する共通処理
+    public bool TryPurchaseAbility(int player, int abilityIndex, int price)
+    {
+        // 番号が正しいか確認
+        if (abilityIndex < 0 || abilityIndex >= purchasedAbilities.Length)
+            return false;
+
+        // 誰かが購入済みなら買えない
+        if (purchasedAbilities[abilityIndex])
+            return false;
+
+        // ポイントを消費
+        if (!TrySpendPoints(player, price))
+            return false;
+
+        // 購入済みにする
+        purchasedAbilities[abilityIndex] = true;
+
+        Debug.Log("P" + player + " が能力 " + abilityIndex + " を購入！");
+        return true;
+    }
+
+    public bool PurchaseNewAbility(int player, int abilityIndex)
+    {
+        if (abilityIndex < 0 || abilityIndex >= abilityPrices.Length)
+            return false;
+
+        if (!TryPurchaseAbility(player, abilityIndex, abilityPrices[abilityIndex]))
+            return false;
+
+        if (abilityManager != null)
+        {
+            abilityManager.UseNewAbility(abilityIndex, player);
+
+            // 能力②：自分以外にカードを1枚追加
+            if (abilityIndex == 1)
+            {
+                if (bjDraw == null)
+                {
+                    Debug.LogError("BJdrawが設定されていません！");
+                }
+                else
+                {
+                    bjDraw.AddOneCardToOthers(player);
+                }
+            }
+        }
+
+        UpdateUI();
+
+        return true;
     }
 
     public void BuyBetUp()
@@ -580,5 +744,18 @@ public class MoneyManager : MonoBehaviour
         UpdateUI();
 
         Debug.Log("全プレイヤーのBETをリセットしました");
+    }
+
+    public void ResetPurchasedAbilities()
+    {
+        for (int i = 0; i < purchasedAbilities.Length; i++)
+        {
+            purchasedAbilities[i] = false;
+        }
+
+        if (abilityShopUI != null)
+        {
+            abilityShopUI.UpdateAbilityButtons();
+        }
     }
 }

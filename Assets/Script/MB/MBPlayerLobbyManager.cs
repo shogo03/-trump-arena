@@ -268,7 +268,12 @@ public class MBPlayerLobbyManager : MonoBehaviour
             }
         }
 
-        SceneManager.LoadScene("MemoryBurst");
+        GameExplanationManager.SelectedGameIndex = 0;
+
+        GameExplanationManager.IsHighLowMode = false;
+
+        // 説明画面へ移動
+        SceneManager.LoadScene("GameExplanation");
     }
 
     // タイトル画面に戻る

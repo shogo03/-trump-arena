@@ -5942,8 +5942,8 @@ MonoBehaviour:
   - {fileID: -767982170841950018, guid: 4b2760b46bdce4b4385aacc3c7b67594, type: 3}
   cpuSprites:
   - {fileID: -1956752052382892194, guid: f9fd6ee8221d074469ec47f28ee97188, type: 3}
-  - {fileID: 5095350293615905860, guid: bb4792e3eeaf49b44bef0fe91a94c8cc, type: 3}
-  - {fileID: 712884470510461899, guid: 15779dcfbe43fa34f92bdb55ec6a54ae, type: 3}
+  - {fileID: -2213930052719619517, guid: 22f482209550ce34c9344849a4b9b1c2, type: 3}
+  - {fileID: 5000218207740689351, guid: 8906e1aa3c0c9944c9201b0d3a3ebe3e, type: 3}
   - {fileID: -209888123025050465, guid: 6eb48022e9b10c8479126322ab68424b, type: 3}
   startButton: {fileID: 2026536306}
   backButton: {fileID: 2126010469}

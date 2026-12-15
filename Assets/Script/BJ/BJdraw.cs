@@ -71,7 +71,7 @@ public class BJdraw : MonoBehaviour
     private bool bustGuardUsed3 = false;
 
 
-
+    private bool forceCardHidden1 = false;
     private bool forceCardHidden2 = false;
     private bool forceCardHidden3 = false;
 
@@ -90,6 +90,13 @@ public class BJdraw : MonoBehaviour
 
     public void DrawCard()
     {
+        // 強制追加されたカードを表向きにする
+        if (!isInitialDeal && forceCardHidden1)
+        {
+            cardManager.RevealCards(cardManager.hand, handArea);
+            forceCardHidden1 = false;
+        }
+
         if (!isInitialDeal && turnManager.GetCurrentTurn() != 1)
         {
             Debug.Log("現在はP1のターンではありません");
@@ -536,9 +543,27 @@ public class BJdraw : MonoBehaviour
 
         UpdateRoundText();
 
+        // 所持金が多い順にターンを決定
+        bool[] activePlayers =
+        {
+            true,
+            GameSettings.IsActive[1],
+            GameSettings.IsActive[2]
+        };
+
+        int[] playerMoney =
+        {
+            moneyManager.money1,
+            moneyManager.money2,
+            moneyManager.money3
+        };
+
+        turnManager.SetTurnOrder(playerMoney, activePlayers);
+
+        // 最初のプレイヤーのカーソルを表示
         if (cursorManager != null)
         {
-            cursorManager.SetTurnCursor(1);
+            cursorManager.SetTurnCursor(turnManager.GetCurrentTurn());
         }
 
         isInitialDeal = true;
@@ -547,8 +572,6 @@ public class BJdraw : MonoBehaviour
         betConfirmed1 = false;
         betConfirmed2 = false;
         betConfirmed3 = false;
-
-
 
         // P1に2枚（常に参加）
         DrawCard();
@@ -657,14 +680,14 @@ public class BJdraw : MonoBehaviour
         GameSettings.IsActive[0],
         GameSettings.IsActive[1],
         GameSettings.IsActive[2]
-    };
+        };
 
         bool[] finishedPlayers =
         {
         isStand || isBust,
         isStand2 || isBust2,
         isStand3 || isBust3
-    };
+        };
 
         // 次のプレイヤーを取得
         int nextTurn = turnManager.NextTurn(
@@ -694,7 +717,6 @@ public class BJdraw : MonoBehaviour
 
         Debug.Log("プレイヤー" + nextTurn + "のターン！");
     }
-
 
     void UpdateRoundText()
     {
@@ -778,6 +800,8 @@ public class BJdraw : MonoBehaviour
         if (abilityManager != null)
         {
             abilityManager.ResetBustGuardActive();
+            abilityManager.ResetNewAbilities();
+            moneyManager.ResetPurchasedAbilities();
         }
 
         // 引き直し能力の使用状態をリセット
@@ -867,6 +891,31 @@ public class BJdraw : MonoBehaviour
     }
 
 
+    public void ChangeBetCurrentPlayer(int amount)
+    {
+        int player = turnManager.GetCurrentTurn();
+
+        if (player == 1)
+        {
+            if (betConfirmed1) return;
+        }
+        else if (player == 2)
+        {
+            if (betConfirmed2) return;
+        }
+        else if (player == 3)
+        {
+            if (betConfirmed3) return;
+        }
+        else
+        {
+            return;
+        }
+
+        moneyManager.ChangeBet(player, amount);
+    }
+
+
     // BET変更
 
     public void IncreaseBet1()
@@ -890,7 +939,6 @@ public class BJdraw : MonoBehaviour
 
         moneyManager.DecreaseBet1();
     }
-
 
     public void IncreaseBet2()
     {
@@ -1162,6 +1210,41 @@ public class BJdraw : MonoBehaviour
         dealerInfoText.gameObject.SetActive(true);
 
         Debug.Log("17サーチ結果：" + dealerTotal);
+    }
+
+    public void AddOneCardToOthers(int buyer)
+    {
+        // P1
+        if (buyer != 1 && !isBust)
+        {
+            cardManager.DrawAndDisplayCard(
+                deck, cardManager.hand, handArea,
+                cardPrefab, cardSize, true
+            );
+            forceCardHidden1 = true;
+        }
+
+        // P2
+        if (buyer != 2 && GameSettings.IsActive[1] && !isBust2)
+        {
+            cardManager.DrawAndDisplayCard(
+                deck, cardManager.hand2, handArea2,
+                cardPrefab, cardSize, true
+            );
+            forceCardHidden2 = true;
+        }
+
+        // P3
+        if (buyer != 3 && GameSettings.IsActive[2] && !isBust3)
+        {
+            cardManager.DrawAndDisplayCard(
+                deck, cardManager.hand3, handArea3,
+                cardPrefab, cardSize, true
+            );
+            forceCardHidden3 = true;
+        }
+
+        Debug.Log("P" + buyer + "の能力で他のプレイヤーにカードを追加しました！");
     }
 
     public void ForceRedraw1()

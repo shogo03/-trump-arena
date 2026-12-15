@@ -2,6 +2,11 @@ using UnityEngine;
 
 public class BJAbilityManager : MonoBehaviour
 {
+
+    // 新しい6種類の能力を使ったプレイヤー
+    // 0 = 未使用、1 = P1、2 = P2、3 = P3
+    public int[] abilityUser = new int[6];
+
     // プレイヤーごとの能力強化段階
 
     public int[] winMoneyLevel = new int[3];
@@ -24,8 +29,41 @@ public class BJAbilityManager : MonoBehaviour
     // ディーラーが17以上か分かる
     public bool[] hasDealerInfo = new bool[3];
 
-    // MoneyManagerとの同期
+    // 能力を使用する
+    public bool UseNewAbility(int abilityIndex, int player)
+    {
+        if (abilityIndex < 0 || abilityIndex >= abilityUser.Length)
+            return false;
 
+        // すでに誰かが使っていたら使用できない
+        if (abilityUser[abilityIndex] != 0)
+            return false;
+
+        abilityUser[abilityIndex] = player;
+
+        Debug.Log("P" + player + " が能力 " + abilityIndex + " を使用！");
+        return true;
+    }
+
+    // 能力を使ったプレイヤーを取得する
+    public int GetAbilityUser(int abilityIndex)
+    {
+        if (abilityIndex < 0 || abilityIndex >= abilityUser.Length)
+            return 0;
+
+        return abilityUser[abilityIndex];
+    }
+
+    // 新しいラウンド開始時にリセット
+    public void ResetNewAbilities()
+    {
+        for (int i = 0; i < abilityUser.Length; i++)
+        {
+            abilityUser[i] = 0;
+        }
+    }
+
+    // MoneyManagerとの同期
     public void SyncMoneyAbilities(MoneyManager money)
     {
         winMoneyLevel[0] = money.winStage1;
@@ -56,7 +94,6 @@ public class BJAbilityManager : MonoBehaviour
 
 
     // バースト無効を使用
-
     public bool UseBustGuard(int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= 3)
@@ -115,7 +152,6 @@ public class BJAbilityManager : MonoBehaviour
     }
 
     // 引き直しを購入
-
     public void AddRedraw(int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= 3)
@@ -129,9 +165,7 @@ public class BJAbilityManager : MonoBehaviour
         );
     }
 
-
     // 強制1枚追加を購入
-
     public void AddForceRedraw(int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= 3)
@@ -147,7 +181,6 @@ public class BJAbilityManager : MonoBehaviour
 
 
     // ディーラー情報を購入
-
     public void AddDealerInfo(int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= 3)
@@ -163,7 +196,6 @@ public class BJAbilityManager : MonoBehaviour
 
 
     // 引き直しを使用
-
     public bool UseRedraw(int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= 3)
@@ -184,7 +216,6 @@ public class BJAbilityManager : MonoBehaviour
 
 
     // 強制1枚追加を使用
-
     public bool UseForceRedraw(int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= 3)
@@ -205,7 +236,6 @@ public class BJAbilityManager : MonoBehaviour
 
 
     // ディーラー情報を使用
-
     public bool UseDealerInfo(int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= 3)

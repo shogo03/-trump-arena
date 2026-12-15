@@ -1,8 +1,10 @@
 
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class HLManager : MonoBehaviour
 {
@@ -18,6 +20,17 @@ public class HLManager : MonoBehaviour
     [SerializeField] private Button highButton;
     [SerializeField] private Button lowButton;
 
+    [Header("ボタン押下演出")]
+    [SerializeField] private float buttonFlashDuration = 0.5f;
+    [SerializeField, Range(0f, 1f)]
+    private float buttonFlashAlpha = 0.3f;
+
+    private CanvasGroup highButtonCanvasGroup;
+    private CanvasGroup lowButtonCanvasGroup;
+
+    private Coroutine highFlashCoroutine;
+    private Coroutine lowFlashCoroutine;
+
     [Header("ターン管理")]
     [SerializeField] private HighLowTurnManager turnManager;
 
@@ -30,11 +43,17 @@ public class HLManager : MonoBehaviour
     [Header("タイマー管理")]
     [SerializeField] private HighLowTimerManager timerManager;
 
+    [Header("カウントダウン管理")]
+    [SerializeField] private CountdownManager countdownManager;
+
     [Header("残り枚数表示")]
     [SerializeField] private TextMeshProUGUI remainingCardsText;
 
     [Header("UI管理")]
     [SerializeField] private HLUIManager uiManager;
+
+    [Header("リザルト")]
+    [SerializeField] private string resultSceneName = "HLResult";
 
     public enum Prediction
     {
@@ -55,13 +74,48 @@ public class HLManager : MonoBehaviour
     private bool lastRevolutionState;
     private bool revolutionStateInitialized = false;
 
+    // ゲーム終了管理
+    private bool gameEnded = false;
+
+    // カウントダウン中かどうか
+    private bool isWaitingForCountdown = false;
+
     private void Start()
     {
         if (highButton != null)
+        {
             highButton.onClick.AddListener(OnHighButtonClicked);
 
+            highButtonCanvasGroup =
+                highButton.GetComponent<CanvasGroup>();
+
+            if (highButtonCanvasGroup == null)
+            {
+                highButtonCanvasGroup =
+                    highButton.gameObject.AddComponent<CanvasGroup>();
+            }
+        }
+
         if (lowButton != null)
+        {
             lowButton.onClick.AddListener(OnLowButtonClicked);
+
+            lowButtonCanvasGroup =
+                lowButton.GetComponent<CanvasGroup>();
+
+            if (lowButtonCanvasGroup == null)
+            {
+                lowButtonCanvasGroup =
+                    lowButton.gameObject.AddComponent<CanvasGroup>();
+            }
+        }
+
+        // タイマー終了イベント登録
+        if (timerManager != null)
+            timerManager.OnTimeUp += FinishGame;
+
+        if (turnManager != null)
+            turnManager.OnBothPlayersFinished += HandleBothPlayersFinished;
 
         StartGame();
     }
@@ -78,42 +132,159 @@ public class HLManager : MonoBehaviour
 
         if (lowButton != null)
             lowButton.onClick.RemoveListener(OnLowButtonClicked);
+
+        if (timerManager != null)
+            timerManager.OnTimeUp -= FinishGame;
+
+        if (turnManager != null)
+            turnManager.OnBothPlayersFinished -= HandleBothPlayersFinished;
     }
 
     // =========================
-    // ゲーム開始
+    // ボタン押下演出
+    // =========================
+
+    private void PlayButtonFlash(Prediction prediction)
+    {
+        if (prediction == Prediction.High)
+        {
+            if (highButtonCanvasGroup == null)
+                return;
+
+            if (highFlashCoroutine != null)
+                StopCoroutine(highFlashCoroutine);
+
+            highFlashCoroutine =
+                StartCoroutine(FlashPredictionButton(highButtonCanvasGroup, true));
+        }
+        else if (prediction == Prediction.Low)
+        {
+            if (lowButtonCanvasGroup == null)
+                return;
+
+            if (lowFlashCoroutine != null)
+                StopCoroutine(lowFlashCoroutine);
+
+            lowFlashCoroutine =
+                StartCoroutine(FlashPredictionButton(lowButtonCanvasGroup, false));
+        }
+    }
+
+    private IEnumerator FlashPredictionButton(
+        CanvasGroup targetGroup,
+        bool isHigh)
+    {
+        if (targetGroup == null)
+            yield break;
+
+        targetGroup.alpha = buttonFlashAlpha;
+
+        yield return new WaitForSeconds(buttonFlashDuration);
+
+        if (targetGroup != null)
+            targetGroup.alpha = 1f;
+
+        if (isHigh)
+            highFlashCoroutine = null;
+        else
+            lowFlashCoroutine = null;
+    }
+
+    // =========================
+    // ゲーム開始準備
     // =========================
 
     public void StartGame()
     {
-        if (deck == null || turnManager == null ||
-            scoreManager == null || timerManager == null)
+        gameEnded = false;
+        isWaitingForCountdown = true;
+
+        if (deck == null ||
+            turnManager == null ||
+            scoreManager == null ||
+            timerManager == null ||
+            countdownManager == null)
         {
             Debug.LogError("HLManagerの参照が不足しています！");
             return;
         }
 
+        // 既存のカードを削除
+        if (currentCardObject != null)
+        {
+            Destroy(currentCardObject);
+            currentCardObject = null;
+        }
+
+        // カード情報をリセット
+        currentCard = null;
+        previousCard = null;
+
+        // HIGH・LOWボタンを無効化
+        SetButtonsInteractable(false);
+
+        // デッキ初期化
         deck.CreateDeck();
 
+        // ターン管理初期化
         turnManager.Initialize();
 
+        // 能力管理初期化
         if (abilityManager != null)
             abilityManager.Initialize();
 
+        // スコア初期化
         scoreManager.Initialize();
 
+        // タイマー初期化
         timerManager.Initialize();
-        timerManager.StartTimer();
+        timerManager.StopTimer();
 
+        // 選択状態リセット
         ResetSelection();
 
-        previousCard = null;
-
+        // 革命状態初期化
         revolutionStateInitialized = false;
         CheckRevolutionState();
 
-        ShowFirstCard();
+        // ボタン透明度を初期化
+        if (highButtonCanvasGroup != null)
+            highButtonCanvasGroup.alpha = 1f;
+
+        if (lowButtonCanvasGroup != null)
+            lowButtonCanvasGroup.alpha = 1f;
+
+        // カウントダウン開始
+        countdownManager.StartCountdown(BeginGameplay);
+
+        Debug.Log("カウントダウン開始！");
     }
+
+    // =========================
+    // カウントダウン終了後
+    // =========================
+
+    private void BeginGameplay()
+    {
+        if (gameEnded)
+            return;
+
+        isWaitingForCountdown = false;
+
+        Debug.Log("ゲームスタート！");
+
+        // 最初のカードを表示
+        ShowFirstCard();
+
+        if (gameEnded)
+            return;
+
+        timerManager.StartTimer();
+    }
+
+    // =========================
+    // 最初のカード
+    // =========================
 
     private void ShowFirstCard()
     {
@@ -122,7 +293,10 @@ public class HLManager : MonoBehaviour
         UpdateRemainingCards();
 
         if (currentCard == null)
+        {
+            FinishGame();
             return;
+        }
 
         DisplayCard(currentCard);
 
@@ -180,6 +354,17 @@ public class HLManager : MonoBehaviour
         StartCoroutine(WaitForFlip(cardView));
     }
 
+    private void HandleBothPlayersFinished()
+    {
+        if (turnManager == null)
+            return;
+
+        if (!turnManager.BothPlayersPredicted())
+            return;
+
+        // 現在の予想処理はSelectPrediction内で実行
+    }
+
     private IEnumerator WaitForFlip(HighLowCardView cardView)
     {
         while (cardView != null && cardView.IsFlipping)
@@ -206,6 +391,8 @@ public class HLManager : MonoBehaviour
             : null;
 
         bool canSelect =
+            !gameEnded &&
+            !isWaitingForCountdown &&
             cardView != null &&
             !cardView.IsFlipping &&
             currentPrediction == Prediction.None;
@@ -250,6 +437,9 @@ public class HLManager : MonoBehaviour
 
     private void SelectPrediction(Prediction prediction)
     {
+        if (gameEnded || isWaitingForCountdown)
+            return;
+
         HighLowCardView cardView =
             currentCardObject != null
             ? currentCardObject.GetComponent<HighLowCardView>()
@@ -277,6 +467,9 @@ public class HLManager : MonoBehaviour
 
         currentPrediction = prediction;
 
+        // 押したHIGHまたはLOWボタンだけ透明にする
+        PlayButtonFlash(prediction);
+
         Debug.Log($"PLAYER {predictingPlayer} の予想：{prediction}");
 
         turnManager.SetPrediction(prediction);
@@ -295,6 +488,9 @@ public class HLManager : MonoBehaviour
             Debug.Log($"P2：{turnManager.Player2Prediction}");
 
             ShowNextCard();
+
+            if (gameEnded)
+                return;
 
             turnManager.NextRound();
 
@@ -324,12 +520,7 @@ public class HLManager : MonoBehaviour
         {
             Debug.Log("デッキがなくなりました");
 
-            if (highButton != null)
-                highButton.interactable = false;
-
-            if (lowButton != null)
-                lowButton.interactable = false;
-
+            FinishGame();
             return;
         }
 
@@ -371,7 +562,7 @@ public class HLManager : MonoBehaviour
                 : Prediction.Low;
         }
 
-        // 革命状態をこのラウンドの判定に適用
+        // 革命状態を判定
         bool revolutionWasActive =
             abilityManager != null &&
             abilityManager.ShouldReverseHighLow;
@@ -388,10 +579,7 @@ public class HLManager : MonoBehaviour
 
         Debug.Log($"正解は：{correctPrediction}");
 
-        // =========================
         // PLAYER 1
-        // =========================
-
         bool player1Correct =
             turnManager.Player1Prediction == correctPrediction;
 
@@ -424,10 +612,7 @@ public class HLManager : MonoBehaviour
             }
         }
 
-        // =========================
         // PLAYER 2
-        // =========================
-
         bool player2Correct =
             turnManager.Player2Prediction == correctPrediction;
 
@@ -460,10 +645,7 @@ public class HLManager : MonoBehaviour
             }
         }
 
-        // =========================
-        // 2人分の判定が終わったので革命返しを反映
-        // =========================
-
+        // 革命返しを反映
         if (abilityManager != null)
         {
             abilityManager.OnPredictionsResolved();
@@ -503,6 +685,66 @@ public class HLManager : MonoBehaviour
                 Debug.Log("革命終了！背景を通常色に戻しました");
             }
         }
+    }
+
+    // =========================
+    // ゲーム終了・リザルト
+    // =========================
+
+    private void FinishGame()
+    {
+        // 二重実行防止
+        if (gameEnded)
+            return;
+
+        gameEnded = true;
+        isWaitingForCountdown = false;
+
+        Debug.Log("ゲーム終了！リザルト画面へ移動します");
+
+        // タイマー停止
+        if (timerManager != null)
+            timerManager.StopTimer();
+
+        // ボタン無効化
+        if (highButton != null)
+            highButton.interactable = false;
+
+        if (lowButton != null)
+            lowButton.interactable = false;
+
+        // 最終スコア取得
+        int player1Score = scoreManager.Player1Score;
+        int player2Score = scoreManager.Player2Score;
+
+        // 結果データ保存
+        GameResultData.PlayerCount = 2;
+
+        GameResultData.Scores = new int[]
+        {
+            player1Score,
+            player2Score
+        };
+
+        // 勝者判定
+        if (player1Score > player2Score)
+        {
+            GameResultData.Winners = new int[] { 1 };
+        }
+        else if (player2Score > player1Score)
+        {
+            GameResultData.Winners = new int[] { 2 };
+        }
+        else
+        {
+            GameResultData.Winners = new int[] { 1, 2 };
+        }
+
+        Debug.Log($"P1最終スコア：{player1Score}");
+        Debug.Log($"P2最終スコア：{player2Score}");
+
+        // リザルトシーンへ移動
+        SceneManager.LoadScene(resultSceneName);
     }
 
     // =========================
