@@ -537,6 +537,8 @@ public class HLManager : MonoBehaviour
     // 正解判定・ポイント計算
     // =========================
 
+
+
     private void CheckPredictions(HighLowDeck.CardData nextCard)
     {
         int oldNumber = previousCard.number;
@@ -551,7 +553,6 @@ public class HLManager : MonoBehaviour
         if (newNumber == oldNumber)
         {
             correctPrediction = Prediction.High;
-
             Debug.Log("同じ数字！HIGHが正解！");
         }
         else
@@ -579,7 +580,10 @@ public class HLManager : MonoBehaviour
 
         Debug.Log($"正解は：{correctPrediction}");
 
+        // =========================
         // PLAYER 1
+        // =========================
+
         bool player1Correct =
             turnManager.Player1Prediction == correctPrediction;
 
@@ -589,14 +593,23 @@ public class HLManager : MonoBehaviour
             if (player1Correct)
             {
                 scoreManager.AddPlayer1Score(2);
+
+                if (uiManager != null)
+                    uiManager.ShowScoreChange(1, 2);
+
                 Debug.Log("PLAYER 1 ダブルアップ成功！ +2ポイント");
             }
             else
             {
                 scoreManager.AddPlayer1Score(-2);
+
+                if (uiManager != null)
+                    uiManager.ShowScoreChange(1, -2);
+
                 Debug.Log("PLAYER 1 ダブルアップ失敗！ -2ポイント");
             }
 
+            abilityManager.ShowDoubleUpResultEffect(1, player1Correct);
             abilityManager.ClearDoubleUp(1);
         }
         else
@@ -604,6 +617,10 @@ public class HLManager : MonoBehaviour
             if (player1Correct)
             {
                 scoreManager.AddPlayer1Score(1);
+
+                if (uiManager != null)
+                    uiManager.ShowScoreChange(1, 1);
+
                 Debug.Log("PLAYER 1 正解！ +1ポイント");
             }
             else
@@ -612,7 +629,10 @@ public class HLManager : MonoBehaviour
             }
         }
 
+        // =========================
         // PLAYER 2
+        // =========================
+
         bool player2Correct =
             turnManager.Player2Prediction == correctPrediction;
 
@@ -622,14 +642,23 @@ public class HLManager : MonoBehaviour
             if (player2Correct)
             {
                 scoreManager.AddPlayer2Score(2);
+
+                if (uiManager != null)
+                    uiManager.ShowScoreChange(2, 2);
+
                 Debug.Log("PLAYER 2 ダブルアップ成功！ +2ポイント");
             }
             else
             {
                 scoreManager.AddPlayer2Score(-2);
+
+                if (uiManager != null)
+                    uiManager.ShowScoreChange(2, -2);
+
                 Debug.Log("PLAYER 2 ダブルアップ失敗！ -2ポイント");
             }
 
+            abilityManager.ShowDoubleUpResultEffect(2, player2Correct);
             abilityManager.ClearDoubleUp(2);
         }
         else
@@ -637,6 +666,10 @@ public class HLManager : MonoBehaviour
             if (player2Correct)
             {
                 scoreManager.AddPlayer2Score(1);
+
+                if (uiManager != null)
+                    uiManager.ShowScoreChange(2, 1);
+
                 Debug.Log("PLAYER 2 正解！ +1ポイント");
             }
             else
@@ -653,6 +686,8 @@ public class HLManager : MonoBehaviour
 
         Debug.Log("2人分の得点計算が完了しました。");
     }
+
+
 
     // =========================
     // 革命背景管理

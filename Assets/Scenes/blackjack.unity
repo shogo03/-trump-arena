@@ -9469,12 +9469,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AbilityShopUI
   moneyManager: {fileID: 93316395}
   abilityButtons:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 1196134563}
+  - {fileID: 688578403}
+  - {fileID: 1753297922}
+  - {fileID: 232088103}
+  - {fileID: 1409766680}
+  - {fileID: 1975176051}
   betUpImage: {fileID: 1196134561}
   betUpNormalSprite: {fileID: 370752207913781967, guid: 675281adeedb29248a0e0b2be455484c, type: 3}
   betUpGraySprite: {fileID: -8294961583777616217, guid: 8d59e77dfa101a64ea89de151829bff5, type: 3}
@@ -10059,6 +10059,7 @@ MonoBehaviour:
   moneyText1: {fileID: 1522199846}
   moneyText2: {fileID: 1426561888}
   moneyText3: {fileID: 119637324}
+  bjDraw: {fileID: 2031883185}
 --- !u!4 &1769354768
 Transform:
   m_ObjectHideFlags: 0
@@ -11122,6 +11123,7 @@ MonoBehaviour:
   roundManager: {fileID: 170544959}
   abilityManager: {fileID: 142375925}
   cursorManager: {fileID: 2113451013}
+  storeUI: {fileID: 1769354767}
   player2UI: {fileID: 1154354580}
   player3UI: {fileID: 412959910}
 --- !u!4 &2031883186
@@ -11259,7 +11261,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1769354767}
         m_TargetAssemblyTypeName: StoreUI, Assembly-CSharp
-        m_MethodName: CloseStore
+        m_MethodName: NextPurchasePlayer
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

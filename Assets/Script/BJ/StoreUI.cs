@@ -18,6 +18,11 @@ public class StoreUI : MonoBehaviour
     public GameObject moneyText2;
     public GameObject moneyText3;
 
+    private int[] purchaseOrder;
+    private int purchaseIndex = 0;
+
+    public BJdraw bjDraw;
+
     // 能力購入ボタンを再接続
     void BindAbilityButtons()
     {
@@ -130,7 +135,7 @@ public class StoreUI : MonoBehaviour
 
         if (moneyText3 != null)
             moneyText3.SetActive(false);
-    
+
 
 
         // ストア表示
@@ -177,5 +182,100 @@ public class StoreUI : MonoBehaviour
 
         if (moneyText3 != null)
             moneyText3.SetActive(true);
+    }
+
+    // 購入フェーズ開始
+    public void StartPurchasePhase()
+    {
+        if (moneyManager == null)
+            moneyManager = MoneyManager.Instance;
+
+        // 参加プレイヤーを取得
+        bool[] activePlayers =
+        {
+        true,
+        GameSettings.IsActive[1],
+        GameSettings.IsActive[2]
+    };
+
+        // 購入順を決定
+        int[] allOrder = moneyManager.GetAbilityPurchaseOrder(activePlayers);
+
+        int count = 0;
+        for (int i = 0; i < activePlayers.Length; i++)
+        {
+            if (activePlayers[i])
+                count++;
+        }
+
+        purchaseOrder = new int[count];
+        System.Array.Copy(allOrder, purchaseOrder, count);
+        purchaseIndex = 0;
+
+        // 最初のプレイヤーに切り替え
+        OpenPurchasePlayer();
+    }
+
+    // 現在の購入プレイヤーを開く
+    void OpenPurchasePlayer()
+    {
+        if (purchaseOrder == null || purchaseIndex >= purchaseOrder.Length)
+        {
+            FinishPurchasePhase();
+            return;
+        }
+
+        int player = purchaseOrder[purchaseIndex];
+
+        // 今回購入するプレイヤーを設定
+        moneyManager.SetShopPlayer(player);
+
+        // ショップUIを更新
+        if (abilityShopUI != null)
+        {
+            abilityShopUI.moneyManager = moneyManager;
+            abilityShopUI.UpdateAbilityButtons();
+            abilityShopUI.UpdateShopImages();
+        }
+
+        // 購入するプレイヤーのカーソルを表示
+        if (bjDraw != null && bjDraw.cursorManager != null)
+        {
+            bjDraw.cursorManager.SetTurnCursor(player);
+        }
+
+        storePanel.SetActive(true);
+
+        if (gameUI != null)
+            gameUI.SetActive(false);
+
+        Debug.Log("P" + player + " の能力購入ターン！");
+    }
+
+    // 購入終了ボタン用
+    public void NextPurchasePlayer()
+    {
+        purchaseIndex++;
+
+        if (purchaseIndex >= purchaseOrder.Length)
+        {
+            FinishPurchasePhase();
+            return;
+        }
+
+        OpenPurchasePlayer();
+    }
+
+    // 全員の購入終了
+    void FinishPurchasePhase()
+    {
+        Debug.Log("全員の能力購入が終了！");
+
+        CloseStore();
+
+        if (bjDraw != null)
+        {
+            bjDraw.StartGame();
+        }
     }
 }

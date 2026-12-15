@@ -1,4 +1,5 @@
 
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -26,10 +27,28 @@ public class HLUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI player2RevolutionCount;
     [SerializeField] private TextMeshProUGUI player2DoubleUpCount;
 
+    [Header("スコア増減演出")]
+    [SerializeField] private TextMeshProUGUI player1ScoreEffectText;
+    [SerializeField] private TextMeshProUGUI player2ScoreEffectText;
+
+    [Header("スコア演出の色")]
+    [SerializeField] private Color normalPointColor = Color.green;
+    [SerializeField] private Color doubleUpSuccessColor = Color.yellow;
+    [SerializeField] private Color doubleUpFailureColor = Color.red;
+
+    [Header("スコア演出設定")]
+    [SerializeField] private float scoreEffectDuration = 1.2f;
+    [SerializeField] private float scoreEffectFadeDuration = 0.3f;
+
+    private Coroutine player1ScoreCoroutine;
+    private Coroutine player2ScoreCoroutine;
+
     private void Awake()
     {
-        // ゲーム開始時は革命UIを非表示
         HideRevolutionRemainingTurns();
+
+        HideScoreEffect(player1ScoreEffectText);
+        HideScoreEffect(player2ScoreEffectText);
     }
 
     // 革命状態に応じて背景を変更
@@ -52,7 +71,7 @@ public class HLUIManager : MonoBehaviour
         revolutionPanel.SetActive(true);
 
         revolutionRemainingTurnsText.text =
-            "残りターン：" + remainingTurns;
+            "革命ターン：" + remainingTurns;
     }
 
     // 革命終了時にPanelを非表示
@@ -108,5 +127,114 @@ public class HLUIManager : MonoBehaviour
         if (target == null) return;
 
         target.text = "×" + remainingCount;
+    }
+
+    // =========================
+    // スコア増減演出
+    // =========================
+
+    public void ShowScoreChange(int player, int amount)
+    {
+        TextMeshProUGUI targetText = null;
+
+        if (player == 1)
+            targetText = player1ScoreEffectText;
+        else if (player == 2)
+            targetText = player2ScoreEffectText;
+
+        if (targetText == null)
+        {
+            Debug.LogWarning(
+                $"PLAYER {player} のスコア演出Textが設定されていません。");
+            return;
+        }
+
+        Color effectColor;
+
+        if (amount == 1)
+            effectColor = normalPointColor;
+        else if (amount > 1)
+            effectColor = doubleUpSuccessColor;
+        else
+            effectColor = doubleUpFailureColor;
+
+        if (player == 1)
+        {
+            if (player1ScoreCoroutine != null)
+                StopCoroutine(player1ScoreCoroutine);
+
+            player1ScoreCoroutine =
+                StartCoroutine(ScoreEffectCoroutine(
+                    targetText, amount, effectColor, 1));
+        }
+        else
+        {
+            if (player2ScoreCoroutine != null)
+                StopCoroutine(player2ScoreCoroutine);
+
+            player2ScoreCoroutine =
+                StartCoroutine(ScoreEffectCoroutine(
+                    targetText, amount, effectColor, 2));
+        }
+    }
+
+    private IEnumerator ScoreEffectCoroutine(
+        TextMeshProUGUI target,
+        int amount,
+        Color effectColor,
+        int player)
+    {
+        target.gameObject.SetActive(true);
+
+        target.text = amount > 0
+            ? "+" + amount
+            : amount.ToString();
+
+        target.color = effectColor;
+
+        Color color = target.color;
+        color.a = 1f;
+        target.color = color;
+
+        // 表示時間
+        yield return new WaitForSecondsRealtime(
+            scoreEffectDuration);
+
+        // フェードアウト
+        float time = 0f;
+
+        while (time < scoreEffectFadeDuration)
+        {
+            time += Time.unscaledDeltaTime;
+
+            float t = scoreEffectFadeDuration > 0f
+                ? Mathf.Clamp01(time / scoreEffectFadeDuration)
+                : 1f;
+
+            color.a = 1f - t;
+            target.color = color;
+
+            yield return null;
+        }
+
+        HideScoreEffect(target);
+
+        if (player == 1)
+            player1ScoreCoroutine = null;
+        else
+            player2ScoreCoroutine = null;
+    }
+
+    private void HideScoreEffect(TextMeshProUGUI target)
+    {
+        if (target == null) return;
+
+        target.text = "";
+
+        Color color = target.color;
+        color.a = 0f;
+        target.color = color;
+
+        target.gameObject.SetActive(false);
     }
 }
