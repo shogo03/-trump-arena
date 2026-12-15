@@ -495,6 +495,8 @@ public class MoneyManager : MonoBehaviour
         if (!TryPurchaseAbility(player, abilityIndex, abilityPrices[abilityIndex]))
             return false;
 
+        Debug.Log("購入判定成功！ P" + player + " 能力：" + abilityIndex);
+
         if (abilityManager != null)
         {
             abilityManager.UseNewAbility(abilityIndex, player);
@@ -751,6 +753,13 @@ public class MoneyManager : MonoBehaviour
         for (int i = 0; i < purchasedAbilities.Length; i++)
         {
             purchasedAbilities[i] = false;
+        }
+
+        Debug.Log("購入済みフラグをリセットしました");
+
+        for (int i = 0; i < purchasedAbilities.Length; i++)
+        {
+            Debug.Log("能力" + i + "：" + purchasedAbilities[i]);
         }
 
         if (abilityShopUI != null)

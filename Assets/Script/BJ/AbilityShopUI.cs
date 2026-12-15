@@ -124,6 +124,9 @@ public class AbilityShopUI : MonoBehaviour
 
     public void BuyAbility(int abilityIndex)
     {
+
+        Debug.Log("能力ボタンが押されました：" + abilityIndex);
+
         if (moneyManager == null) return;
 
         int player = moneyManager.currentShopPlayer;
