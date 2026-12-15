@@ -131,6 +131,10 @@ public class MemoryBurstCPU : MonoBehaviour
             {
                 TryUseAbility(playerNumber);
                 abilityChecked = true;
+
+                // 能力によってターンが変わった場合
+                if (!CanContinueTurn(playerNumber))
+                    break;
             }
 
             RemoveMatchedMemory(playerNumber);
@@ -182,11 +186,13 @@ public class MemoryBurstCPU : MonoBehaviour
                 yield return null;
             }
 
+            if (!CanContinueTurn(playerNumber))
+                break;
+
             // =================================
             // ペア不成立
             // =================================
 
-            // ペア不成立
             if (pairFailed)
             {
                 Debug.Log($"CPU{playerNumber}：ペア不成立を検知");
@@ -199,17 +205,8 @@ public class MemoryBurstCPU : MonoBehaviour
                     yield return null;
                 }
 
-                // まだ自分のターンなら終了
-                if (turnManager.CurrentPlayer == playerNumber &&
-                    !turnManager.IsGameOver)
-                {
-                    Debug.Log($"CPU{playerNumber}：ターン終了");
-
-                    turnRoutine = null;
-                    turnManager.EndTurn();
-                }
-
-                yield break;
+                // ペア不成立ならターン終了
+                break;
             }
 
             // =================================
@@ -219,9 +216,27 @@ public class MemoryBurstCPU : MonoBehaviour
             Debug.Log($"CPU{playerNumber}：ペア成立！");
 
             // ペア成立なら同じターンを続ける
+            // 次のループで再びカードを選択する
         }
 
-        turnRoutine = null;
+        // =================================
+        // 行動終了・ターン終了
+        // =================================
+
+        // まだ自分のターンで、ゲームが終了していない場合のみ
+        if (CanContinueTurn(playerNumber))
+        {
+            Debug.Log($"CPU{playerNumber}：行動終了。ターン終了");
+
+            // 二重実行防止
+            turnRoutine = null;
+
+            turnManager.EndTurn();
+        }
+        else
+        {
+            turnRoutine = null;
+        }
     }
 
     // =================================
@@ -329,7 +344,9 @@ public class MemoryBurstCPU : MonoBehaviour
     {
         int index = playerNumber - 1;
 
-        return index >= 0 &&
+        return GameSettings.IsCPU != null &&
+               GameSettings.IsActive != null &&
+               index >= 0 &&
                index < GameSettings.IsCPU.Length &&
                index < GameSettings.IsActive.Length &&
                GameSettings.IsActive[index] &&
@@ -344,7 +361,8 @@ public class MemoryBurstCPU : MonoBehaviour
     {
         int index = playerNumber - 1;
 
-        if (index < 0 ||
+        if (GameSettings.CPULevels == null ||
+            index < 0 ||
             index >= GameSettings.CPULevels.Length)
         {
             return 2;
@@ -511,6 +529,9 @@ public class MemoryBurstCPU : MonoBehaviour
         if (!CanPlay(playerNumber))
             return false;
 
+        if (card == null)
+            return false;
+
         if (!cardManager.TrySelectCard(card))
             return false;
 
@@ -525,6 +546,10 @@ public class MemoryBurstCPU : MonoBehaviour
         MemoryBurstCardView card)
     {
         if (card == null)
+            return;
+
+        if (GameSettings.IsActive == null ||
+            GameSettings.IsCPU == null)
             return;
 
         for (int i = 0; i < 4; i++)
@@ -543,7 +568,10 @@ public class MemoryBurstCPU : MonoBehaviour
 
             int playerNumber = i + 1;
 
-            memories[playerNumber][card] = card.Number;
+            if (memories.ContainsKey(playerNumber))
+            {
+                memories[playerNumber][card] = card.Number;
+            }
         }
 
         Debug.Log($"カード記憶：番号 {card.Number}");
@@ -555,6 +583,9 @@ public class MemoryBurstCPU : MonoBehaviour
 
     private void RemoveMatchedMemory(int playerNumber)
     {
+        if (!memories.ContainsKey(playerNumber))
+            return;
+
         Dictionary<MemoryBurstCardView, int> memory =
             memories[playerNumber];
 
