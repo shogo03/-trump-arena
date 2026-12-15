@@ -247,6 +247,17 @@ public class HighLowAbilityManager : MonoBehaviour
         return true;
     }
 
+
+
+    public void ShowScoreChange(int player, int amount)
+    {
+        if (uiManager != null)
+        {
+            uiManager.ShowScoreChange(player, amount);
+        }
+    }
+
+
     private void ConsumeAbility(int player)
     {
         abilityUsedThisTurn[player - 1] = true;
