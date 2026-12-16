@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-
+using UnityEngine.InputSystem;
 
 public class BJdraw : MonoBehaviour
 {
@@ -75,20 +75,44 @@ public class BJdraw : MonoBehaviour
     private bool forceCardHidden2 = false;
     private bool forceCardHidden3 = false;
 
+    private bool hiddenAbilityUsed1 = false;
+    private bool hiddenAbilityUsed2 = false;
+    private bool hiddenAbilityUsed3 = false;
+
+    private int hiddenCardIndex1 = -1;
+    private int hiddenCardIndex2 = -1;
+    private int hiddenCardIndex3 = -1;
+
+    // 隠されたカードをめくったか
+    private bool hiddenRevealed1 = false;
+    private bool hiddenRevealed2 = false;
+    private bool hiddenRevealed3 = false;
+
+    // ディーラー公開後、プレイヤーがめくるのを待っているか
+    private bool waitingForHiddenReveal = false;
+
+    // ディーラーの最終点数
+    private int finalDealerTotal = 0;
+
     public BJCardManager cardManager;
     public BJTurnManager turnManager;
     public BJRoundManager roundManager;
     public BJAbilityManager abilityManager;
     public BJCursorManager cursorManager;
 
+    // カード公開ボタン
+    public GameObject revealButton1;
+    public GameObject revealButton2;
+    public GameObject revealButton3;
+
+    // カード公開の順番
+    private int revealInputPlayer = 1;
+
     public StoreUI storeUI;
 
     [Header("プレイヤーUI")]
     public GameObject player2UI;
     public GameObject player3UI;
-
-    
-
 
     public void DrawCard()
     {
@@ -194,10 +218,10 @@ public class BJdraw : MonoBehaviour
 
         cardManager.DrawAndDisplayCard(deck, cardManager.hand2, handArea2, cardPrefab, cardSize, isInitialDeal);
 
-        if (cardManager.hand2.Count > handArea2.childCount)
-        {
-            cardManager.RevealCards(cardManager.hand2, handArea2);
-        }
+        //if (cardManager.hand2.Count > handArea2.childCount)
+        //{
+        //    cardManager.RevealCards(cardManager.hand2, handArea2);
+        //}
 
         if (!forceCardHidden2)
         {
@@ -259,7 +283,10 @@ public class BJdraw : MonoBehaviour
         betConfirmed1 = true;
 
         cardManager.RevealCards(cardManager.hand, handArea);
+        ApplyHiddenCardAbility(abilityManager.GetAbilityUser(3));
+        RehideAbilityCard(1);
         UpdatePoint();
+        CheckAutoDrawAbility(1);
         Debug.Log("プレイヤー1のBET確定！");
     }
 
@@ -272,7 +299,10 @@ public class BJdraw : MonoBehaviour
         betConfirmed2 = true;
 
         cardManager.RevealCards(cardManager.hand2, handArea2);
+        ApplyHiddenCardAbility(abilityManager.GetAbilityUser(3));
+        RehideAbilityCard(2);
         UpdatePoint2();
+        CheckAutoDrawAbility(2);
         Debug.Log("プレイヤー2のBET確定！");
     }
 
@@ -285,7 +315,10 @@ public class BJdraw : MonoBehaviour
         betConfirmed3 = true;
 
         cardManager.RevealCards(cardManager.hand3, handArea3);
+        ApplyHiddenCardAbility(abilityManager.GetAbilityUser(3));
+        RehideAbilityCard(3);
         UpdatePoint3();
+        CheckAutoDrawAbility(3);
         Debug.Log("プレイヤー3のBET確定！");
     }
 
@@ -364,7 +397,7 @@ public class BJdraw : MonoBehaviour
     {
         if (isInitialDeal) return;
 
-        cardManager.UpdatePointText(cardManager.hand, pointText);
+        cardManager.UpdatePointText(cardManager.hand, pointText, handArea, deck.cardBackImage);
         CheckBust(cardManager.hand, pointText, advanceTurn);
     }
 
@@ -372,7 +405,7 @@ public class BJdraw : MonoBehaviour
     {
         if (isInitialDeal) return;
 
-        cardManager.UpdatePointText(cardManager.hand2, pointText2);
+        cardManager.UpdatePointText(cardManager.hand2,pointText2,handArea2,deck.cardBackImage);
         CheckBust(cardManager.hand2, pointText2, advanceTurn);
     }
 
@@ -380,7 +413,7 @@ public class BJdraw : MonoBehaviour
     {
         if (isInitialDeal) return;
 
-        cardManager.UpdatePointText(cardManager.hand3, pointText3);
+        cardManager.UpdatePointText(cardManager.hand3,pointText3,handArea3,deck.cardBackImage);
         CheckBust(cardManager.hand3, pointText3, advanceTurn);
     }
 
@@ -388,9 +421,32 @@ public class BJdraw : MonoBehaviour
     {
 
         Debug.Log("CheckBustが呼ばれた！");
-        int total = cardManager.CalculatePoint(playerHand);
 
-        if (isInitialDeal || total <= 21)
+        if (isInitialDeal) return;
+
+        // 隠されたカードを除外した合計を計算
+        int hiddenIndex = -1;
+
+        if (playerHand == cardManager.hand && !hiddenRevealed1)
+            hiddenIndex = hiddenCardIndex1;
+        else if (playerHand == cardManager.hand2 && !hiddenRevealed2)
+            hiddenIndex = hiddenCardIndex2;
+        else if (playerHand == cardManager.hand3 && !hiddenRevealed3)
+            hiddenIndex = hiddenCardIndex3;
+
+        // 裏向きのカードを除いた手札を作る
+        List<Card> visibleHand = new List<Card>(playerHand);
+
+        if (hiddenIndex >= 0 && hiddenIndex < visibleHand.Count)
+        {
+            visibleHand.RemoveAt(hiddenIndex);
+        }
+
+        // 表向きのカードだけで合計を計算
+        int total = cardManager.CalculatePoint(visibleHand);
+
+        // 21以下ならバーストしない
+        if (total <= 21)
             return;
 
         targetText.text = "バースト！ 合計：" + total;
@@ -598,6 +654,59 @@ public class BJdraw : MonoBehaviour
         storeUI.StartPurchasePhase();
     }
 
+    void Update()
+    {
+        if (!waitingForHiddenReveal) return;
+
+        if (Gamepad.current == null) return;
+
+        // Bボタンが押されたとき
+        if (!Gamepad.current.buttonEast.wasPressedThisFrame) return;
+
+        // 次に公開するプレイヤーを探す
+        while (revealInputPlayer <= 3)
+        {
+            int player = revealInputPlayer;
+            revealInputPlayer++;
+
+            if (player == 1 && !hiddenRevealed1)
+            {
+                if (!isBust)
+                    RevealHiddenCard1();
+                else
+                    hiddenRevealed1 = true;
+
+                continue;
+            }
+
+            if (player == 2 && !hiddenRevealed2)
+            {
+                if (!isBust2)
+                    RevealHiddenCard2();
+                else
+                    hiddenRevealed2 = true;
+
+                continue;
+            }
+
+            if (player == 3 && !hiddenRevealed3)
+            {
+                if (!isBust3)
+                    RevealHiddenCard3();
+                else
+                    hiddenRevealed3 = true;
+
+                continue;
+            }
+        }
+
+        // 全員の公開が終わったら結果を表示
+        if (hiddenRevealed1 && hiddenRevealed2 && hiddenRevealed3)
+        {
+            ShowWinnerResults();
+        }
+    }
+
     void CheckAllStand()
     {
         if (isStand && isStand2 && isStand3)
@@ -614,49 +723,133 @@ public class BJdraw : MonoBehaviour
             return;
         }
 
-        // ディーラーのターン
-        int dealerTotal = bjDealer.DealerTurn();
+        // すでにカード公開待ちなら二重実行しない
+        if (waitingForHiddenReveal) return;
 
+        // ディーラーのターン
+        finalDealerTotal = bjDealer.DealerTurn();
+        revealInputPlayer = 1;
+
+        // 隠されたカードがあるプレイヤーだけ公開待ちにする
+        // バースト済みのプレイヤーも公開をスキップする
+        hiddenRevealed1 = hiddenCardIndex1 < 0 || !GameSettings.IsActive[0] || isBust;
+        hiddenRevealed2 = hiddenCardIndex2 < 0 || !GameSettings.IsActive[1] || isBust2;
+        hiddenRevealed3 = hiddenCardIndex3 < 0 || !GameSettings.IsActive[2] || isBust3;
+
+        // 1人でも公開待ちがいるか確認
+        if (!hiddenRevealed1 || !hiddenRevealed2 || !hiddenRevealed3)
+        {
+            waitingForHiddenReveal = true;
+            Debug.Log("隠されたカードを各プレイヤーがめくってください！");
+            return;
+        }
+
+        // 隠されたカードがなければ、そのまま勝敗判定
+        ShowWinnerResults();
+    }
+
+    void ShowWinnerResults()
+    {
         // P1の勝敗判定
-        bjResult.CheckWinner(
-            cardManager.hand,
-            resultText,
-            "P1",
-            dealerTotal,
-            isBust,
-            moneyManager,
-            bustGuardUsed1
-        );
+        bjResult.CheckWinner(cardManager.hand, resultText, "P1", finalDealerTotal, isBust, moneyManager, bustGuardUsed1);
 
         // P2の勝敗判定
         if (GameSettings.IsActive[1])
         {
-            bjResult.CheckWinner(
-                cardManager.hand2,
-                resultText2,
-                "P2",
-                dealerTotal,
-                isBust2,
-                moneyManager,
-                bustGuardUsed2
-            );
+            bjResult.CheckWinner(cardManager.hand2, resultText2, "P2", finalDealerTotal, isBust2, moneyManager, bustGuardUsed2);
         }
 
         // P3の勝敗判定
         if (GameSettings.IsActive[2])
         {
-            bjResult.CheckWinner(
-                cardManager.hand3,
-                resultText3,
-                "P3",
-                dealerTotal,
-                isBust3,
-                moneyManager,
-                bustGuardUsed3
-            );
+            bjResult.CheckWinner(cardManager.hand3, resultText3, "P3", finalDealerTotal, isBust3, moneyManager, bustGuardUsed3);
         }
 
+        waitingForHiddenReveal = false;
         StartCoroutine(WaitNextRound());
+    }
+
+    // 各プレイヤー用の公開ボタン
+    public void RevealHiddenCard1()
+    {
+        RevealHiddenCard(1);
+    }
+
+    public void RevealHiddenCard2()
+    {
+        RevealHiddenCard(2);
+    }
+
+    public void RevealHiddenCard3()
+    {
+        RevealHiddenCard(3);
+    }
+
+    // 指定したプレイヤーのカードをめくる
+    void RevealHiddenCard(int player)
+    {
+        if (!waitingForHiddenReveal) return;
+
+        // バースト済みのプレイヤーは公開しない
+        if (player == 1 && isBust) return;
+        if (player == 2 && isBust2) return;
+        if (player == 3 && isBust3) return;
+
+        List<Card> hand = null;
+        Transform area = null;
+        int index = -1;
+
+        if (player == 1)
+        {
+            if (hiddenRevealed1) return;
+
+            hand = cardManager.hand;
+            area = handArea;
+            index = hiddenCardIndex1;
+            hiddenRevealed1 = true;
+        }
+        else if (player == 2)
+        {
+            if (hiddenRevealed2) return;
+
+            hand = cardManager.hand2;
+            area = handArea2;
+            index = hiddenCardIndex2;
+            hiddenRevealed2 = true;
+        }
+        else if (player == 3)
+        {
+            if (hiddenRevealed3) return;
+
+            hand = cardManager.hand3;
+            area = handArea3;
+            index = hiddenCardIndex3;
+            hiddenRevealed3 = true;
+        }
+
+        // 隠されたカードを表向きにする
+        if (hand != null && index >= 0 && index < hand.Count)
+        {
+            Image cardImage = area.GetChild(index).GetComponent<Image>();
+
+            if (cardImage != null)
+            {
+                cardImage.sprite = hand[index].image;
+            }
+        }
+
+        // 公開したプレイヤーのポイントを更新
+        if (player == 1) UpdatePoint(false);
+        if (player == 2) UpdatePoint2(false);
+        if (player == 3) UpdatePoint3(false);
+
+        Debug.Log("P" + player + "がカードを公開しました！");
+
+        // 隠されたカードを持つ全員が公開したか確認
+        if (hiddenRevealed1 && hiddenRevealed2 && hiddenRevealed3)
+        {
+            ShowWinnerResults();
+        }
     }
 
     void NextTurn()
@@ -704,19 +897,22 @@ public class BJdraw : MonoBehaviour
         }
 
         // 強制追加されたカードを本人のターン開始時に表向きにする
-        if (nextTurn == 1 && forceCardHidden1)
+        if (nextTurn == 1 && forceCardHidden1 && betConfirmed1)
         {
             cardManager.RevealCards(cardManager.hand, handArea);
+            RehideAbilityCard(1);
             forceCardHidden1 = false;
         }
-        else if (nextTurn == 2 && forceCardHidden2)
+        else if (nextTurn == 2 && forceCardHidden2 && betConfirmed2)
         {
             cardManager.RevealCards(cardManager.hand2, handArea2);
+            RehideAbilityCard(2);
             forceCardHidden2 = false;
         }
-        else if (nextTurn == 3 && forceCardHidden3)
+        else if (nextTurn == 3 && forceCardHidden3 && betConfirmed3)
         {
             cardManager.RevealCards(cardManager.hand3, handArea3);
+            RehideAbilityCard(3);
             forceCardHidden3 = false;
         }
 
@@ -780,6 +976,25 @@ public class BJdraw : MonoBehaviour
         forceCardHidden1 = false;
         forceCardHidden2 = false;
         forceCardHidden3 = false;
+
+        hiddenAbilityUsed1 = false;
+        hiddenAbilityUsed2 = false;
+        hiddenAbilityUsed3 = false;
+
+        hiddenCardIndex1 = -1;
+        hiddenCardIndex2 = -1;
+        hiddenCardIndex3 = -1;
+
+        // カード公開状態をリセット
+        hiddenRevealed1 = false;
+        hiddenRevealed2 = false;
+        hiddenRevealed3 = false;
+
+        waitingForHiddenReveal = false;
+        finalDealerTotal = 0;
+
+        // 次のラウンドはP1から公開順を開始
+        revealInputPlayer = 1;
 
         // ディーラーの手札をリセット
         bjDealer.ResetDealer();
@@ -885,7 +1100,6 @@ public class BJdraw : MonoBehaviour
 
         Debug.Log(result);
     }
-
 
     public int GetCurrentTurn()
     {
@@ -1258,6 +1472,48 @@ public class BJdraw : MonoBehaviour
         Debug.Log("P" + buyer + "の能力で他のプレイヤーにカードを追加しました！");
     }
 
+
+    public void DrawOthersUntil17(int buyer)
+    {
+        // P1
+        if (buyer != 1 && !isBust)
+        {
+            while (cardManager.CalculatePoint(cardManager.hand) < 17)
+            {
+                cardManager.DrawAndDisplayCard(
+                    deck, cardManager.hand, handArea,
+                    cardPrefab, cardSize, true
+                );
+            }
+        }
+
+        // P2
+        if (buyer != 2 && GameSettings.IsActive[1] && !isBust2)
+        {
+            while (cardManager.CalculatePoint(cardManager.hand2) < 17)
+            {
+                cardManager.DrawAndDisplayCard(
+                    deck, cardManager.hand2, handArea2,
+                    cardPrefab, cardSize, true
+                );
+            }
+        }
+
+        // P3
+        if (buyer != 3 && GameSettings.IsActive[2] && !isBust3)
+        {
+            while (cardManager.CalculatePoint(cardManager.hand3) < 17)
+            {
+                cardManager.DrawAndDisplayCard(
+                    deck, cardManager.hand3, handArea3,
+                    cardPrefab, cardSize, true
+                );
+            }
+        }
+
+        Debug.Log("自分以外のプレイヤーを17以上にしました！");
+    }
+
     public void ForceRedraw1()
     {
         // P1のターンでなければ使用できない
@@ -1447,6 +1703,143 @@ public class BJdraw : MonoBehaviour
         abilityManager.ActivateBustGuard(playerIndex);
     }
 
+    void AutoDrawUntil17(int player)
+    {
+        if (player == 1)
+        {
+            while (cardManager.CalculatePoint(cardManager.hand) < 17)
+            {
+                cardManager.DrawAndDisplayCard(
+                    deck, cardManager.hand, handArea,
+                    cardPrefab, cardSize, false);
+
+                UpdatePoint(false);
+
+                if (isBust)
+                {
+                    NextTurn();
+                    return;
+                }
+            } 
+        }
+        else if (player == 2)
+        {
+            while (cardManager.CalculatePoint(cardManager.hand2) < 17)
+            {
+                cardManager.DrawAndDisplayCard(
+                    deck, cardManager.hand2, handArea2,
+                    cardPrefab, cardSize, false);
+
+                UpdatePoint(false);
+
+                if (isBust2)
+                {
+                    NextTurn();
+                    return;
+                }
+            } 
+        }
+        else if (player == 3)
+        {
+            while (cardManager.CalculatePoint(cardManager.hand3) < 17)
+            {
+                cardManager.DrawAndDisplayCard(
+                    deck, cardManager.hand3, handArea3,
+                    cardPrefab, cardSize, false);
+
+                UpdatePoint(false);
+
+                if (isBust3)
+                {
+                    NextTurn();
+                    return;
+                }
+            }
+
+            
+        }
+
+        Debug.Log("能力③：P" + player + "の自動ドロー終了！");
+        
+    }
+
+    void CheckAutoDrawAbility(int player)
+    {
+        int buyer = abilityManager.GetAbilityUser(2);
+
+        // 能力を誰も購入していない、または購入者本人なら何もしない
+        if (buyer == 0 || buyer == player)
+            return;
+
+        AutoDrawUntil17(player);
+    }
+
+    void ApplyHiddenCardAbility(int buyer)
+    {
+        if (buyer == 0) return;
+
+        if (buyer == 1 && hiddenAbilityUsed1) return;
+        if (buyer == 2 && hiddenAbilityUsed2) return;
+        if (buyer == 3 && hiddenAbilityUsed3) return;
+
+        // 購入者以外のカードを1枚ずつ裏向きにする
+        if (buyer != 1 && GameSettings.IsActive[0] && cardManager.hand.Count > 0)
+        {
+            hiddenCardIndex1 = 0;
+            cardManager.HideCard(cardManager.hand, handArea, hiddenCardIndex1, deck.cardBackImage);
+        }
+
+        if (buyer != 2 && GameSettings.IsActive[1] && cardManager.hand2.Count > 0)
+        {
+            hiddenCardIndex2 = 0;
+            cardManager.HideCard(cardManager.hand2, handArea2, hiddenCardIndex2, deck.cardBackImage);
+        }
+
+        if (buyer != 3 && GameSettings.IsActive[2] && cardManager.hand3.Count > 0)
+        {
+            hiddenCardIndex3 = 0;
+            cardManager.HideCard(cardManager.hand3, handArea3, hiddenCardIndex3, deck.cardBackImage);
+        }
+
+        if (buyer == 1) hiddenAbilityUsed1 = true;
+        if (buyer == 2) hiddenAbilityUsed2 = true;
+        if (buyer == 3) hiddenAbilityUsed3 = true;
+    }
+
+    void RehideAbilityCard(int player)
+    {
+        int buyer = abilityManager.GetAbilityUser(3);
+
+        if (buyer == 0 || buyer == player) return;
+
+        if (player == 1 && hiddenCardIndex1 >= 0)
+        {
+            cardManager.HideCard(
+                cardManager.hand,
+                handArea,
+                hiddenCardIndex1,
+                deck.cardBackImage
+            );
+        }
+        else if (player == 2 && hiddenCardIndex2 >= 0)
+        {
+            cardManager.HideCard(
+                cardManager.hand2,
+                handArea2,
+                hiddenCardIndex2,
+                deck.cardBackImage
+            );
+        }
+        else if (player == 3 && hiddenCardIndex3 >= 0)
+        {
+            cardManager.HideCard(
+                cardManager.hand3,
+                handArea3,
+                hiddenCardIndex3,
+                deck.cardBackImage
+            );
+        }
+    }
 }
 //ここから下 変更用
 
