@@ -28,6 +28,11 @@ public class GameSelectManager : MonoBehaviour
         Debug.Log("HighAndLowを選択しました");
         SceneManager.LoadScene("High&Low");
     }
+    public void HighAndLowSolo()
+    {
+        Debug.Log("HighAndLowSoloを選択しました");
+        SceneManager.LoadScene("High&Lowsolo");
+    }
 
     public void HLGameExplanation()
     {
