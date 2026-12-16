@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/title.unity
+    path: Assets/Scenes/Title.unity
     guid: 14f42630bdffbc24db0e5e0a3bf89a6a
   - enabled: 1
     path: Assets/Scenes/PlayerSelect.unity
@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/BJResult.unity
     guid: 33a0f89c6b7e91f4abb212883ae7b6ef
+  - enabled: 1
+    path: Assets/Scenes/HLGameSelect.unity
+    guid: be745f2a54bfeab40b532d8a8d5ba8a5
   - enabled: 1
     path: Assets/Scenes/High&Low.unity
     guid: c15b3231d052e894fb80fbec1367398b
