@@ -631,7 +631,7 @@ GameObject:
   - component: {fileID: 695937495}
   - component: {fileID: 695937496}
   m_Layer: 5
-  m_Name: BJ
+  m_Name: solo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -704,7 +704,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1245682556}
         m_TargetAssemblyTypeName: GameSelectManager, Assembly-CSharp
-        m_MethodName: SelectBlackjack
+        m_MethodName: HighAndLowSolo
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -901,7 +901,7 @@ GameObject:
   - component: {fileID: 1106530770}
   - component: {fileID: 1106530774}
   m_Layer: 5
-  m_Name: HL
+  m_Name: 1v1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
