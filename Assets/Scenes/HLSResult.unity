@@ -1115,9 +1115,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2045346724}
+      - m_Target: {fileID: 2045346723}
         m_TargetAssemblyTypeName: HLResult, Assembly-CSharp
-        m_MethodName: ReturnToTitle
+        m_MethodName: 
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1413,7 +1413,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2045346725}
-  - component: {fileID: 2045346724}
+  - component: {fileID: 2045346726}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -1421,22 +1421,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2045346724
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2045346723}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3133c7a98190dce489eaeadcfbc47091, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HLResult
-  winnerText: {fileID: 557688514}
-  scoreText: {fileID: 159301026}
-  gameSceneName: High&Lowsolo
-  titleSceneName: title
 --- !u!4 &2045346725
 Transform:
   m_ObjectHideFlags: 0
@@ -1452,6 +1436,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2045346726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045346723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d4e8fa34de0bf49842fc4a7aa96114, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HLSResult
+  winnerText: {fileID: 159301026}
+  scoreText: {fileID: 557688514}
+  gameSceneName: High&Lowsolo
+  titleSceneName: title
 --- !u!1 &2084017020
 GameObject:
   m_ObjectHideFlags: 0
@@ -1535,8 +1535,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2045346724}
-        m_TargetAssemblyTypeName: HLResult, Assembly-CSharp
+      - m_Target: {fileID: 2045346726}
+        m_TargetAssemblyTypeName: HLSResult, Assembly-CSharp
         m_MethodName: RetryGame
         m_Mode: 1
         m_Arguments:

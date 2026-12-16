@@ -42,7 +42,7 @@ public class HLSManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI remainingCardsText;
 
     [Header("リザルト")]
-    [SerializeField] private string resultSceneName = "HLResult";
+    [SerializeField] private string resultSceneName = "HLSResult";
 
     public enum Prediction
     {
