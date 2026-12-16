@@ -34,7 +34,7 @@ public class HLSScoreManager : MonoBehaviour
         if (player1ScoreText != null)
         {
             player1ScoreText.text =
-                player1Score + "pt";
+               "スコア : "+ player1Score + "pt";
         }
     }
 }
