@@ -1,3 +1,4 @@
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -31,6 +32,9 @@ public class HLSManager : MonoBehaviour
 
     [Header("スコア管理")]
     [SerializeField] private HLSScoreManager scoreManager;
+
+    [Header("HP管理")]
+    [SerializeField] private HLSHPManager hpManager;
 
     [Header("タイマー管理")]
     [SerializeField] private HLSTimerManager timerManager;
@@ -106,7 +110,6 @@ public class HLSManager : MonoBehaviour
             timerManager.OnTimeUp -= OnTimeUp;
     }
 
- 
     // ボタン押下演出
     private void PlayButtonFlash(Prediction prediction)
     {
@@ -156,7 +159,6 @@ public class HLSManager : MonoBehaviour
             lowFlashCoroutine = null;
     }
 
-    
     // ゲーム開始
     public void StartGame()
     {
@@ -166,6 +168,7 @@ public class HLSManager : MonoBehaviour
 
         if (deck == null ||
             scoreManager == null ||
+            hpManager == null ||
             timerManager == null ||
             countdownManager == null)
         {
@@ -190,6 +193,9 @@ public class HLSManager : MonoBehaviour
 
         scoreManager.Initialize();
 
+        // HPを3に戻す
+        hpManager.Initialize();
+
         timerManager.StopTimer();
         timerManager.Initialize();
 
@@ -206,7 +212,6 @@ public class HLSManager : MonoBehaviour
         Debug.Log("1人プレイ：カウントダウン開始！");
     }
 
-   
     // カウントダウン終了
     private void BeginGameplay()
     {
@@ -215,7 +220,6 @@ public class HLSManager : MonoBehaviour
 
         isWaitingForCountdown = false;
 
-        // タイマー開始
         timerManager.StartTimer();
 
         Debug.Log("ゲームスタート！タイマー開始！");
@@ -223,7 +227,6 @@ public class HLSManager : MonoBehaviour
         ShowFirstCard();
     }
 
-    
     // 最初のカード
     private void ShowFirstCard()
     {
@@ -243,7 +246,6 @@ public class HLSManager : MonoBehaviour
             $"最初のカード：{currentCard.suit} {currentCard.number}");
     }
 
-   
     // カード表示
     private void DisplayCard(HighLowDeck.CardData card)
     {
@@ -310,7 +312,6 @@ public class HLSManager : MonoBehaviour
         }
     }
 
-    
     // HIGH・LOWボタン
     public void RefreshPredictionButtons()
     {
@@ -377,7 +378,6 @@ public class HLSManager : MonoBehaviour
         ShowNextCard();
     }
 
-   
     // 次のカード
     private void ShowNextCard()
     {
@@ -411,19 +411,52 @@ public class HLSManager : MonoBehaviour
 
             currentPrediction = Prediction.None;
             isResolving = false;
-
-            // カードの反転が終わったら次の予想が可能
         }
         else
         {
-            Debug.Log("不正解！ゲーム終了");
+            Debug.Log("不正解！HPが1減ります");
 
-            // 次のカードが表示されてからリザルトへ
-            StartCoroutine(FinishAfterCardFlip());
+            // カードの反転後にHPを減らす
+            StartCoroutine(ResolveIncorrectAfterCardFlip());
         }
     }
 
-    
+    // 不正解後の処理
+    private IEnumerator ResolveIncorrectAfterCardFlip()
+    {
+        HighLowCardView cardView =
+            currentCardObject != null
+            ? currentCardObject.GetComponent<HighLowCardView>()
+            : null;
+
+        while (cardView != null && cardView.IsFlipping)
+            yield return null;
+
+        if (gameEnded)
+            yield break;
+
+        // HPを1減らす
+        bool isGameOver = hpManager.TakeDamage();
+
+        Debug.Log("不正解！残りHP：" + hpManager.CurrentHP);
+
+        // HPが0ならゲーム終了
+        if (isGameOver)
+        {
+            Debug.Log("HPが0になりました！GAME OVER！");
+            FinishGame();
+            yield break;
+        }
+
+        // HPが残っていればゲーム続行
+        currentPrediction = Prediction.None;
+        isResolving = false;
+
+        RefreshPredictionButtons();
+
+        Debug.Log("HPが残っています。ゲーム続行！");
+    }
+
     // 正解判定
     private bool CheckPrediction(HighLowDeck.CardData nextCard)
     {
@@ -454,20 +487,6 @@ public class HLSManager : MonoBehaviour
         return isCorrect;
     }
 
-    private IEnumerator FinishAfterCardFlip()
-    {
-        HighLowCardView cardView =
-            currentCardObject != null
-            ? currentCardObject.GetComponent<HighLowCardView>()
-            : null;
-
-        while (cardView != null && cardView.IsFlipping)
-            yield return null;
-
-        FinishGame();
-    }
-
-    
     // タイマー終了
     private void OnTimeUp()
     {
@@ -479,7 +498,6 @@ public class HLSManager : MonoBehaviour
         FinishGame();
     }
 
-    
     // ゲーム終了・リザルト
     private void FinishGame()
     {
@@ -509,7 +527,6 @@ public class HLSManager : MonoBehaviour
         SceneManager.LoadScene(resultSceneName);
     }
 
-    
     // 残り枚数表示
     private void UpdateRemainingCards()
     {
