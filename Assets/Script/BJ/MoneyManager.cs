@@ -501,6 +501,12 @@ public class MoneyManager : MonoBehaviour
         {
             abilityManager.UseNewAbility(abilityIndex, player);
 
+            // 能力④：他のプレイヤーのカードを1枚隠す
+            if (abilityIndex == 3)
+            {
+                Debug.Log("P" + player + " が能力④を購入しました！");
+            }
+
             // 能力②：自分以外にカードを1枚追加
             if (abilityIndex == 1)
             {
