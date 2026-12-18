@@ -124,6 +124,18 @@ public class BJdraw : MonoBehaviour
             return;
         }
 
+        // 自分以外ドロー禁止の能力チェック
+        if (!isInitialDeal && abilityManager != null)
+        {
+            int user = abilityManager.noDrawOthersUser;
+
+            if (user != 0 && user != 1)
+            {
+                Debug.Log("能力によってP1はカードを引けません！");
+                return;
+            }
+        }
+
         if (isBust)
         {
             Debug.Log("P1はバーストしているため引けません");
@@ -187,6 +199,20 @@ public class BJdraw : MonoBehaviour
             return;
         }
 
+        // 自分以外ドロー禁止の能力チェック
+        if (!isInitialDeal && abilityManager != null)
+        {
+            int user = abilityManager.noDrawOthersUser;
+
+            Debug.Log("ドロー禁止の発動者：" + user);
+
+            if (user != 0 && user != 2)
+            {
+                Debug.Log("能力によってP2はカードを引けません！");
+                return;
+            }
+        }
+
         if (isBust2)
         {
             Debug.Log("P2はバーストしているため引けません");
@@ -236,6 +262,18 @@ public class BJdraw : MonoBehaviour
         {
             Debug.Log("現在はP3のターンではありません");
             return;
+        }
+
+        // 自分以外ドロー禁止の能力チェック
+        if (!isInitialDeal && abilityManager != null)
+        {
+            int user = abilityManager.noDrawOthersUser;
+
+            if (user != 0 && user != 3)
+            {
+                Debug.Log("能力によってP3はカードを引けません！");
+                return;
+            }
         }
 
         if (isBust3)
@@ -1677,8 +1715,6 @@ public class BJdraw : MonoBehaviour
 
         Debug.Log("P3が強制引き直しを発動！P1・P2にカードを配りました！");
     }
-
-
 
     public void ForceRedrawCurrentPlayer()
     {

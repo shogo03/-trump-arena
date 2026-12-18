@@ -22,6 +22,7 @@ public class StoreUI : MonoBehaviour
     private int purchaseIndex = 0;
 
     public BJdraw bjDraw;
+    public TMP_Text purchaseTurnText;
 
     // 能力購入ボタンを再接続
     void BindAbilityButtons()
@@ -190,6 +191,12 @@ public class StoreUI : MonoBehaviour
         if (moneyManager == null)
             moneyManager = MoneyManager.Instance;
 
+        // 通常のターン表示を消す
+        if (turnManager != null)
+        {
+            turnManager.HideTurnText();
+        }
+
         // 参加プレイヤーを取得
         bool[] activePlayers =
         {
@@ -226,6 +233,11 @@ public class StoreUI : MonoBehaviour
         }
 
         int player = purchaseOrder[purchaseIndex];
+
+        if (purchaseTurnText != null)
+        {
+            purchaseTurnText.text = "P" + player + " 能力購入ターン";
+        }
 
         // 今回購入するプレイヤーを設定
         moneyManager.SetShopPlayer(player);
@@ -276,6 +288,12 @@ public class StoreUI : MonoBehaviour
         if (bjDraw != null)
         {
             bjDraw.StartGame();
+        }
+
+        // 通常のターン表示を戻す
+        if (turnManager != null)
+        {
+            turnManager.ShowTurnText();
         }
     }
 }
