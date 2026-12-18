@@ -1,4 +1,5 @@
-
+using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using UnityEngine;
 
 public class GameSelectCursorManager : MonoBehaviour
@@ -62,5 +63,15 @@ public class GameSelectCursorManager : MonoBehaviour
         }
 
         Debug.Log("ゲーム選択画面：1Pカーソルを生成しました");
+    }
+
+    private void Update()
+    {
+        if (Gamepad.all.Count == 0) return;
+
+        if (Gamepad.all[0].buttonEast.wasPressedThisFrame)
+        {
+            SceneManager.LoadScene(1);
+        }
     }
 }
