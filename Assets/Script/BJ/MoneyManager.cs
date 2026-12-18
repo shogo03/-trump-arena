@@ -508,6 +508,12 @@ public class MoneyManager : MonoBehaviour
                 abilityManager.UseNoDrawOthers(player - 1);
             }
 
+            // 能力⑥：自分のバースト無効
+            if (abilityIndex == 5)
+            {
+                abilityManager.AddBustGuard(player - 1);
+                abilityManager.ActivateBustGuard(player - 1);
+            }
 
             // 能力④：他のプレイヤーのカードを1枚隠す
             if (abilityIndex == 3)
@@ -579,34 +585,30 @@ public class MoneyManager : MonoBehaviour
     }
 
     // バースト無効を購入
+    // バースト無効を購入・即時発動
     public void BuyBustGuard()
     {
         int price = 250;
         int player = currentShopPlayer;
 
-        if (player == 1)
-        {
-            if (money1 < price) return;
-            money1 -= price;
-        }
-        else if (player == 2)
-        {
-            if (money2 < price) return;
-            money2 -= price;
-        }
-        else if (player == 3)
-        {
-            if (money3 < price) return;
-            money3 -= price;
-        }
-        else
-        {
+        if (player < 1 || player > 3)
             return;
-        }
+
+        if (abilityManager == null)
+            return;
+
+        if (player == 1 && money1 < price) return;
+        if (player == 2 && money2 < price) return;
+        if (player == 3 && money3 < price) return;
+
+        if (player == 1) money1 -= price;
+        if (player == 2) money2 -= price;
+        if (player == 3) money3 -= price;
 
         abilityManager.AddBustGuard(player - 1);
+        abilityManager.ActivateBustGuard(player - 1);
 
-        Debug.Log("P" + player + " バースト無効を購入！");
+        Debug.Log("P" + player + " バースト無効を購入・発動！");
         UpdateUI();
     }
 
