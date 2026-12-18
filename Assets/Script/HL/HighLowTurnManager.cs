@@ -31,43 +31,23 @@ public class HighLowTurnManager : MonoBehaviour
     private HLManager.Prediction player1Prediction;
     private HLManager.Prediction player2Prediction;
 
-    // スキップしたかどうか
-    private bool player1Skipped;
-    private bool player2Skipped;
+    
 
     public int CurrentPlayer => currentPlayer;
 
     public HLManager.Prediction Player1Prediction => player1Prediction;
     public HLManager.Prediction Player2Prediction => player2Prediction;
 
-    public bool Player1Skipped => player1Skipped;
-    public bool Player2Skipped => player2Skipped;
 
     // 両プレイヤーのターン終了イベント
     public event Action OnBothPlayersFinished;
 
     private void Update()
     {
-        CheckSkipInput();
+
     }
 
-    // Bボタン入力を確認
-    private void CheckSkipInput()
-    {
-        if (Gamepad.all.Count < currentPlayer)
-            return;
-
-        Gamepad gamepad = Gamepad.all[currentPlayer - 1];
-
-        if (gamepad == null)
-            return;
-
-        // Xbox B / PlayStation ○ ボタン
-        if (gamepad.buttonEast.wasPressedThisFrame)
-        {
-            SkipTurn();
-        }
-    }
+ 
 
     // 初期化
     public void Initialize()
@@ -76,9 +56,6 @@ public class HighLowTurnManager : MonoBehaviour
 
         player1Prediction = HLManager.Prediction.None;
         player2Prediction = HLManager.Prediction.None;
-
-        player1Skipped = false;
-        player2Skipped = false;
 
         if (cursorManager != null)
             cursorManager.SetCurrentTurn(1);
@@ -121,58 +98,22 @@ public class HighLowTurnManager : MonoBehaviour
         RefreshAbilityButtons();
     }
 
-    // 現在のプレイヤーがスキップ
-    public void SkipTurn()
-    {
-        if (IsCurrentPlayerFinished())
-            return;
 
-        if (currentPlayer == 1)
-        {
-            player1Skipped = true;
-
-            // P2に切り替え
-            currentPlayer = 2;
-
-            if (cursorManager != null)
-                cursorManager.SetCurrentTurn(2);
-        }
-        else
-        {
-            player2Skipped = true;
-
-            // 両プレイヤー終了
-            NotifyBothPlayersFinished();
-        }
-
-        UpdateTurnText();
-        ShowTurnPopup();
-        RefreshAbilityButtons();
-    }
 
     // 現在のプレイヤーが予測済み、またはスキップ済みか
     public bool IsCurrentPlayerFinished()
     {
         if (currentPlayer == 1)
-        {
-            return player1Prediction != HLManager.Prediction.None
-                   || player1Skipped;
-        }
+            return player1Prediction != HLManager.Prediction.None;
 
-        return player2Prediction != HLManager.Prediction.None
-               || player2Skipped;
+        return player2Prediction != HLManager.Prediction.None;
     }
 
     // 両プレイヤーのターンが終了したか
     public bool BothPlayersPredicted()
     {
-        bool player1Finished =
-            player1Prediction != HLManager.Prediction.None || player1Skipped;
-
-        bool player2Finished =
-            player2Prediction != HLManager.Prediction.None || player2Skipped;
-
-        return player1Finished && player2Finished;
+        return player1Prediction != HLManager.Prediction.None
+            && player2Prediction != HLManager.Prediction.None;
     }
 
     // 両プレイヤーのターン終了を通知
@@ -191,9 +132,6 @@ public class HighLowTurnManager : MonoBehaviour
 
         player1Prediction = HLManager.Prediction.None;
         player2Prediction = HLManager.Prediction.None;
-
-        player1Skipped = false;
-        player2Skipped = false;
 
         if (cursorManager != null)
             cursorManager.SetCurrentTurn(1);
