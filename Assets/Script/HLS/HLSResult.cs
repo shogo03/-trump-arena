@@ -8,8 +8,13 @@ using UnityEngine.SceneManagement;
 public class HLSResult : MonoBehaviour
 {
     [Header("表示")]
-    [SerializeField] private TextMeshProUGUI winnerText;
     [SerializeField] private TextMeshProUGUI scoreText;
+
+    [Header("今回の順位")]
+    [SerializeField] private TextMeshProUGUI currentRankText;
+
+    [Header("ランキング表示")]
+    [SerializeField] private HLSRankingDisplay rankingDisplay;
 
     [Header("シーン名")]
     [SerializeField] private string gameSceneName = "High&Lowsolo";
@@ -18,6 +23,7 @@ public class HLSResult : MonoBehaviour
     private void Start()
     {
         Debug.Log("HLSResultが起動しました！");
+
         ShowResult();
     }
 
@@ -25,85 +31,55 @@ public class HLSResult : MonoBehaviour
     {
         int playerCount = GameResultData.PlayerCount;
         int[] scores = GameResultData.Scores;
-        int[] winners = GameResultData.Winners;
 
-        if (playerCount <= 0 || scores == null)
+        if (playerCount <= 0 || scores == null || scores.Length == 0)
         {
-            winnerText.text = "結果データがありません";
             scoreText.text = "";
+
+            if (currentRankText != null)
+            {
+                currentRankText.text = "";
+            }
+
             return;
         }
 
-        // 勝者表示
-        if (playerCount == 1)
-        {
-            winnerText.text = "GAME CLEAR!";
-        }
-        else if (winners != null && winners.Length >= 2)
-        {
-            winnerText.text = "DRAW!";
-        }
-        else if (winners != null && winners.Length == 1)
-        {
-            winnerText.text = $"{GetPlayerName(winners[0])} WIN!";
-        }
-        else
-        {
-            winnerText.text = "GAME OVER";
-        }
+        // 今回のスコア
+        int currentScore = scores[0];
 
-        // ランキング作成
-        List<int> ranking = new List<int>();
+        // ランキング登録と順位取得
+        int currentRank = HLSRankingManager.AddScore(currentScore);
 
-        for (int i = 0; i < playerCount && i < scores.Length; i++)
-        {
-            ranking.Add(i);
-        }
+        Debug.Log("今回のスコア：" + currentScore);
+        Debug.Log("今回のランキング順位：" + currentRank);
 
-        // スコアの高い順に並べる
-        ranking.Sort((a, b) =>
-            scores[b].CompareTo(scores[a]));
-
+        // スコア表示
         StringBuilder sb = new StringBuilder();
 
-        int previousScore = -1;
-        int rank = 0;
-
-        for (int i = 0; i < ranking.Count; i++)
-        {
-            int playerIndex = ranking[i];
-            int score = scores[playerIndex];
-
-            // 同点なら同じ順位
-            if (i == 0 || score != previousScore)
-            {
-                rank = i + 1;
-            }
-
-            previousScore = score;
-
-            
-
-            // スコア表示
-            sb.AppendLine(
-                $" {GetPlayerName(playerIndex + 1)} : {score:00}pt"
-            );
-
-            
-        }
+        sb.AppendLine($"SCORE : {currentScore:00}pt");
 
         scoreText.text = sb.ToString();
+
+        // 今回の順位表示
+        if (currentRankText != null)
+        {
+            if (currentRank >= 1 && currentRank <= 3)
+            {
+                currentRankText.text =
+                    $"NEW RECORD!\nHISTORY RANKING {currentRank}位";
+            }
+            else
+            {
+                currentRankText.text = "ランキング圏外";
+            }
+        }
+
+        // ランキング表示更新
+        if (rankingDisplay != null)
+        {
+            rankingDisplay.UpdateRanking();
+        }
     }
-
-    // プレイヤー名
-    private string GetPlayerName(int playerNumber)
-    {
-        int index = playerNumber - 1;
-
-        return $"PLAYER {playerNumber}";
-    }
-
-
 
     // リトライ
     public void RetryGame()
@@ -111,7 +87,7 @@ public class HLSResult : MonoBehaviour
         Debug.Log("1人プレイ用 HLSResult が実行されました");
         Debug.Log("移動先：" + gameSceneName);
 
-        SceneManager.LoadScene("High&Lowsolo");
+        SceneManager.LoadScene(gameSceneName);
     }
 
     // タイトルへ戻る
