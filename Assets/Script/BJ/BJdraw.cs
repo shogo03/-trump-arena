@@ -487,6 +487,10 @@ public class BJdraw : MonoBehaviour
         if (total <= 21)
             return;
 
+        if (playerHand == cardManager.hand && (isBust || bustGuardUsed1)) return;
+        if (playerHand == cardManager.hand2 && (isBust2 || bustGuardUsed2)) return;
+        if (playerHand == cardManager.hand3 && (isBust3 || bustGuardUsed3)) return;
+
         targetText.text = "バースト！ 合計：" + total;
 
         // P1
@@ -494,7 +498,7 @@ public class BJdraw : MonoBehaviour
         {
             if (isBust) return;
 
-            Debug.Log("P1のバースト無効所持数：" + abilityManager.bustGuardCount[0]);
+            
 
             // バースト無効を持っている場合
             if (abilityManager != null && abilityManager.IsBustGuardActive(0))
