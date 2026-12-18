@@ -216,8 +216,8 @@ public class GameExplanationManager : MonoBehaviour
             if (pad == null)
                 continue;
 
-            // Aボタン
-            if (pad.buttonSouth.wasPressedThisFrame)
+            // Yボタン
+            if (pad.buttonNorth.wasPressedThisFrame)
             {
                 readyPlayers[i] = true;
 
