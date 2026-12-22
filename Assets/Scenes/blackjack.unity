@@ -681,9 +681,9 @@ MonoBehaviour:
   money1: 1000
   money2: 1000
   money3: 1000
-  point1: 100
-  point2: 100
-  point3: 100
+  point1: 30
+  point2: 30
+  point3: 30
   purchasedAbilities: 000000000000
   abilityPrices: 1e000000280000003c000000280000003c00000046000000
   bet1: 100
@@ -1381,6 +1381,7 @@ MonoBehaviour:
   hasForceRedraw: 000000
   hasDealerInfo: 000000
   hasNoDrawOthers: 000000
+  noDrawOthersUser: 0
 --- !u!4 &142375926
 Transform:
   m_ObjectHideFlags: 0

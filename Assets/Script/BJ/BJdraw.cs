@@ -41,6 +41,8 @@ public class BJdraw : MonoBehaviour
     private bool isBust2 = false;
     private bool isBust3 = false;
 
+    bool resultsShown = false;
+
     private bool betConfirmed1 = false;
     private bool betConfirmed2 = false;
     private bool betConfirmed3 = false;
@@ -792,6 +794,12 @@ public class BJdraw : MonoBehaviour
 
     void ShowWinnerResults()
     {
+
+        if (resultsShown) return;
+        resultsShown = true;
+
+        AddRankingPoints();
+
         // P1の勝敗判定
         bjResult.CheckWinner(cardManager.hand, resultText, "P1", finalDealerTotal, isBust, moneyManager, bustGuardUsed1);
 
@@ -809,6 +817,63 @@ public class BJdraw : MonoBehaviour
 
         waitingForHiddenReveal = false;
         StartCoroutine(WaitNextRound());
+    }
+
+    void AddRankingPoints()
+    {
+        int[] scores =
+        {
+        cardManager.CalculatePoint(cardManager.hand),
+        cardManager.CalculatePoint(cardManager.hand2),
+        cardManager.CalculatePoint(cardManager.hand3)
+        };
+
+        bool[] active =
+        {
+        true,
+        GameSettings.IsActive[1],
+        GameSettings.IsActive[2]
+        };
+
+        bool[] bust =
+        {
+        isBust,
+        isBust2,
+        isBust3
+        };
+
+        int[] rewards = { 30, 20, 10 };
+
+        for (int i = 0; i < 3; i++)
+        {
+            if (!active[i]) continue;
+
+            int rank = 1;
+
+            for (int j = 0; j < 3; j++)
+            {
+                if (i == j || !active[j]) continue;
+
+                // バーストしていないプレイヤーが上位
+                if (bust[i] && !bust[j])
+                {
+                    rank++;
+                }
+                // バーストしていない場合は点数で比較
+                else if (bust[i] == bust[j] &&
+                         !bust[i] &&
+                         scores[j] > scores[i])
+                {
+                    rank++;
+                }
+            }
+
+            int reward = rewards[rank - 1];
+
+            if (i == 0) moneyManager.point1 += reward;
+            if (i == 1) moneyManager.point2 += reward;
+            if (i == 2) moneyManager.point3 += reward;
+        }
     }
 
     // 各プレイヤー用の公開ボタン
@@ -1004,6 +1069,8 @@ public class BJdraw : MonoBehaviour
 
         // 全プレイヤーのBETを0にする
         moneyManager.ResetBet();
+
+        resultsShown = false;
 
         // 手札をリセット
         cardManager.hand.Clear();
