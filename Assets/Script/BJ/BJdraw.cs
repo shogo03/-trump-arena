@@ -1809,6 +1809,7 @@ public class BJdraw : MonoBehaviour
         abilityManager.ActivateBustGuard(playerIndex);
     }
 
+
     void AutoDrawUntil17(int player)
     {
         if (player == 1)
@@ -1826,7 +1827,7 @@ public class BJdraw : MonoBehaviour
                     NextTurn();
                     return;
                 }
-            } 
+            }
         }
         else if (player == 2)
         {
@@ -1836,14 +1837,14 @@ public class BJdraw : MonoBehaviour
                     deck, cardManager.hand2, handArea2,
                     cardPrefab, cardSize, false);
 
-                UpdatePoint(false);
+                UpdatePoint2(false);
 
                 if (isBust2)
                 {
                     NextTurn();
                     return;
                 }
-            } 
+            }
         }
         else if (player == 3)
         {
@@ -1853,7 +1854,7 @@ public class BJdraw : MonoBehaviour
                     deck, cardManager.hand3, handArea3,
                     cardPrefab, cardSize, false);
 
-                UpdatePoint(false);
+                UpdatePoint3(false);
 
                 if (isBust3)
                 {
@@ -1861,12 +1862,9 @@ public class BJdraw : MonoBehaviour
                     return;
                 }
             }
-
-            
         }
 
         Debug.Log("能力③：P" + player + "の自動ドロー終了！");
-        
     }
 
     void CheckAutoDrawAbility(int player)
