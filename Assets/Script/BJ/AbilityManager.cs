@@ -32,6 +32,9 @@ public class BJAbilityManager : MonoBehaviour
     // 自分以外ドローなし
     public bool[] hasNoDrawOthers = new bool[3];
 
+    // 自分以外ドロー禁止を発動したプレイヤー（0＝未発動）
+    public int noDrawOthersUser = 0;
+
     // 能力を使用する
     public bool UseNewAbility(int abilityIndex, int player)
     {
@@ -63,6 +66,14 @@ public class BJAbilityManager : MonoBehaviour
         for (int i = 0; i < abilityUser.Length; i++)
         {
             abilityUser[i] = 0;
+        }
+
+        // 自分以外ドロー禁止をリセット
+        noDrawOthersUser = 0;
+
+        for (int i = 0; i < 3; i++)
+        {
+            hasNoDrawOthers[i] = false;
         }
     }
 
@@ -279,12 +290,13 @@ public class BJAbilityManager : MonoBehaviour
 
         hasNoDrawOthers[playerIndex] = false;
 
-        Debug.Log(
-            "P" + (playerIndex + 1) +
-            " 自分以外ドローなしを使用！"
-        );
+        // 使用したプレイヤーを記録（1～3）
+        noDrawOthersUser = playerIndex + 1;
 
+        Debug.Log("P" + (playerIndex + 1) + " が自分以外ドロー禁止を発動！");
+        Debug.Log("UseNoDrawOthersが呼ばれた！ 発動者：" + noDrawOthersUser);
         return true;
+        
     }
 
     public void ResetBustGuardActive()
