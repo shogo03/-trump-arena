@@ -584,6 +584,15 @@ public class BJdraw : MonoBehaviour
 
         if (turnManager.GetCurrentTurn() != 1) return;
         if (isStand || isBust) return;
+        int buyer = abilityManager.GetAbilityUser(2);
+
+        // 17まで引く能力を使われた相手だけ、17未満ではSTANDできない
+        if (buyer != 0 && buyer != 1 &&
+            cardManager.CalculatePoint(cardManager.hand) < 17)
+        {
+            Debug.Log("17未満なのでSTANDできません！");
+            return;
+        }
 
         isStand = true;
         Debug.Log("P1：STAND！");
@@ -601,6 +610,15 @@ public class BJdraw : MonoBehaviour
 
         if (turnManager.GetCurrentTurn() != 2) return;
         if (isStand2 || isBust2) return;
+        int buyer = abilityManager.GetAbilityUser(2);
+
+        // 17まで引く能力を使われた相手だけ制限
+        if (buyer != 0 && buyer != 2 &&
+            cardManager.CalculatePoint(cardManager.hand2) < 17)
+        {
+            Debug.Log("17未満なのでSTANDできません！");
+            return;
+        }
 
         isStand2 = true;
         Debug.Log("P2：STAND！");
@@ -618,6 +636,15 @@ public class BJdraw : MonoBehaviour
 
         if (turnManager.GetCurrentTurn() != 3) return;
         if (isStand3 || isBust3) return;
+        int buyer = abilityManager.GetAbilityUser(2);
+
+        // 17まで引く能力を使われた相手だけ制限
+        if (buyer != 0 && buyer != 3 &&
+            cardManager.CalculatePoint(cardManager.hand3) < 17)
+        {
+            Debug.Log("17未満なのでSTANDできません！");
+            return;
+        }
 
         isStand3 = true;
         Debug.Log("P3：STAND！");
@@ -1869,13 +1896,7 @@ public class BJdraw : MonoBehaviour
 
     void CheckAutoDrawAbility(int player)
     {
-        int buyer = abilityManager.GetAbilityUser(2);
-
-        // 能力を誰も購入していない、または購入者本人なら何もしない
-        if (buyer == 0 || buyer == player)
-            return;
-
-        AutoDrawUntil17(player);
+        // 自動でカードを引かない
     }
 
     void ApplyHiddenCardAbility(int buyer)
