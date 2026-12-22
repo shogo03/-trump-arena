@@ -41,6 +41,8 @@ public class BJdraw : MonoBehaviour
     private bool isBust2 = false;
     private bool isBust3 = false;
 
+    bool resultsShown = false;
+
     private bool betConfirmed1 = false;
     private bool betConfirmed2 = false;
     private bool betConfirmed3 = false;
@@ -124,6 +126,18 @@ public class BJdraw : MonoBehaviour
             return;
         }
 
+        // 自分以外ドロー禁止の能力チェック
+        if (!isInitialDeal && abilityManager != null)
+        {
+            int user = abilityManager.noDrawOthersUser;
+
+            if (user != 0 && user != 1)
+            {
+                Debug.Log("能力によってP1はカードを引けません！");
+                return;
+            }
+        }
+
         if (isBust)
         {
             Debug.Log("P1はバーストしているため引けません");
@@ -187,6 +201,20 @@ public class BJdraw : MonoBehaviour
             return;
         }
 
+        // 自分以外ドロー禁止の能力チェック
+        if (!isInitialDeal && abilityManager != null)
+        {
+            int user = abilityManager.noDrawOthersUser;
+
+            Debug.Log("ドロー禁止の発動者：" + user);
+
+            if (user != 0 && user != 2)
+            {
+                Debug.Log("能力によってP2はカードを引けません！");
+                return;
+            }
+        }
+
         if (isBust2)
         {
             Debug.Log("P2はバーストしているため引けません");
@@ -218,15 +246,12 @@ public class BJdraw : MonoBehaviour
 
         cardManager.DrawAndDisplayCard(deck, cardManager.hand2, handArea2, cardPrefab, cardSize, isInitialDeal);
 
-        //if (cardManager.hand2.Count > handArea2.childCount)
-        //{
-        //    cardManager.RevealCards(cardManager.hand2, handArea2);
-        //}
 
-        if (!forceCardHidden2)
-        {
-            UpdatePoint2();
-        }
+
+        //cardManager.RevealCards(cardManager.hand2, handArea2);
+
+
+        UpdatePoint2();
     }
 
     public void DrawCard3()
@@ -236,6 +261,18 @@ public class BJdraw : MonoBehaviour
         {
             Debug.Log("現在はP3のターンではありません");
             return;
+        }
+
+        // 自分以外ドロー禁止の能力チェック
+        if (!isInitialDeal && abilityManager != null)
+        {
+            int user = abilityManager.noDrawOthersUser;
+
+            if (user != 0 && user != 3)
+            {
+                Debug.Log("能力によってP3はカードを引けません！");
+                return;
+            }
         }
 
         if (isBust3)
@@ -268,10 +305,8 @@ public class BJdraw : MonoBehaviour
         }
 
         cardManager.DrawAndDisplayCard(deck, cardManager.hand3, handArea3, cardPrefab, cardSize, isInitialDeal);
-        if (!forceCardHidden3)
-        {
-            UpdatePoint3();
-        }
+        //Debug.Log("P3 HIT後の手札枚数：" + cardManager.hand3.Count);
+        UpdatePoint3();
     }
 
     public void ConfirmBet1()
@@ -444,10 +479,16 @@ public class BJdraw : MonoBehaviour
 
         // 表向きのカードだけで合計を計算
         int total = cardManager.CalculatePoint(visibleHand);
+        Debug.Log("バースト判定の合計：" + total);
+
 
         // 21以下ならバーストしない
         if (total <= 21)
             return;
+
+        if (playerHand == cardManager.hand && (isBust || bustGuardUsed1)) return;
+        if (playerHand == cardManager.hand2 && (isBust2 || bustGuardUsed2)) return;
+        if (playerHand == cardManager.hand3 && (isBust3 || bustGuardUsed3)) return;
 
         targetText.text = "バースト！ 合計：" + total;
 
@@ -456,7 +497,7 @@ public class BJdraw : MonoBehaviour
         {
             if (isBust) return;
 
-            Debug.Log("P1のバースト無効所持数：" + abilityManager.bustGuardCount[0]);
+            
 
             // バースト無効を持っている場合
             if (abilityManager != null && abilityManager.IsBustGuardActive(0))
@@ -476,6 +517,7 @@ public class BJdraw : MonoBehaviour
 
             isBust = true;
             isStand = true;
+            Debug.Log("P1バースト状態：" + isBust);
         }
         // P2
         else if (playerHand == cardManager.hand2)
@@ -499,6 +541,7 @@ public class BJdraw : MonoBehaviour
 
             isBust2 = true;
             isStand2 = true;
+            Debug.Log("P2バースト状態：" + isBust2);
         }
         // P3
         else if (playerHand == cardManager.hand3)
@@ -522,6 +565,7 @@ public class BJdraw : MonoBehaviour
 
             isBust3 = true;
             isStand3 = true;
+            Debug.Log("P3バースト状態：" + isBust3);
         }
 
         if (advanceTurn)
@@ -750,6 +794,12 @@ public class BJdraw : MonoBehaviour
 
     void ShowWinnerResults()
     {
+
+        if (resultsShown) return;
+        resultsShown = true;
+
+        AddRankingPoints();
+
         // P1の勝敗判定
         bjResult.CheckWinner(cardManager.hand, resultText, "P1", finalDealerTotal, isBust, moneyManager, bustGuardUsed1);
 
@@ -767,6 +817,63 @@ public class BJdraw : MonoBehaviour
 
         waitingForHiddenReveal = false;
         StartCoroutine(WaitNextRound());
+    }
+
+    void AddRankingPoints()
+    {
+        int[] scores =
+        {
+        cardManager.CalculatePoint(cardManager.hand),
+        cardManager.CalculatePoint(cardManager.hand2),
+        cardManager.CalculatePoint(cardManager.hand3)
+        };
+
+        bool[] active =
+        {
+        true,
+        GameSettings.IsActive[1],
+        GameSettings.IsActive[2]
+        };
+
+        bool[] bust =
+        {
+        isBust,
+        isBust2,
+        isBust3
+        };
+
+        int[] rewards = { 30, 20, 10 };
+
+        for (int i = 0; i < 3; i++)
+        {
+            if (!active[i]) continue;
+
+            int rank = 1;
+
+            for (int j = 0; j < 3; j++)
+            {
+                if (i == j || !active[j]) continue;
+
+                // バーストしていないプレイヤーが上位
+                if (bust[i] && !bust[j])
+                {
+                    rank++;
+                }
+                // バーストしていない場合は点数で比較
+                else if (bust[i] == bust[j] &&
+                         !bust[i] &&
+                         scores[j] > scores[i])
+                {
+                    rank++;
+                }
+            }
+
+            int reward = rewards[rank - 1];
+
+            if (i == 0) moneyManager.point1 += reward;
+            if (i == 1) moneyManager.point2 += reward;
+            if (i == 2) moneyManager.point3 += reward;
+        }
     }
 
     // 各プレイヤー用の公開ボタン
@@ -963,6 +1070,8 @@ public class BJdraw : MonoBehaviour
         // 全プレイヤーのBETを0にする
         moneyManager.ResetBet();
 
+        resultsShown = false;
+
         // 手札をリセット
         cardManager.hand.Clear();
         cardManager.hand2.Clear();
@@ -1115,7 +1224,6 @@ public class BJdraw : MonoBehaviour
             player3UI.SetActive(GameSettings.IsActive[2]);
     }
 
-
     public void ChangeBetCurrentPlayer(int amount)
     {
         int player = turnManager.GetCurrentTurn();
@@ -1140,9 +1248,7 @@ public class BJdraw : MonoBehaviour
         moneyManager.ChangeBet(player, amount);
     }
 
-
     // BET変更
-
     public void IncreaseBet1()
     {
         if (turnManager.GetCurrentTurn() != 1)
@@ -1678,8 +1784,6 @@ public class BJdraw : MonoBehaviour
         Debug.Log("P3が強制引き直しを発動！P1・P2にカードを配りました！");
     }
 
-
-
     public void ForceRedrawCurrentPlayer()
     {
         int turn = turnManager.GetCurrentTurn();
@@ -1705,6 +1809,7 @@ public class BJdraw : MonoBehaviour
         abilityManager.ActivateBustGuard(playerIndex);
     }
 
+
     void AutoDrawUntil17(int player)
     {
         if (player == 1)
@@ -1722,7 +1827,7 @@ public class BJdraw : MonoBehaviour
                     NextTurn();
                     return;
                 }
-            } 
+            }
         }
         else if (player == 2)
         {
@@ -1732,14 +1837,14 @@ public class BJdraw : MonoBehaviour
                     deck, cardManager.hand2, handArea2,
                     cardPrefab, cardSize, false);
 
-                UpdatePoint(false);
+                UpdatePoint2(false);
 
                 if (isBust2)
                 {
                     NextTurn();
                     return;
                 }
-            } 
+            }
         }
         else if (player == 3)
         {
@@ -1749,7 +1854,7 @@ public class BJdraw : MonoBehaviour
                     deck, cardManager.hand3, handArea3,
                     cardPrefab, cardSize, false);
 
-                UpdatePoint(false);
+                UpdatePoint3(false);
 
                 if (isBust3)
                 {
@@ -1757,12 +1862,9 @@ public class BJdraw : MonoBehaviour
                     return;
                 }
             }
-
-            
         }
 
         Debug.Log("能力③：P" + player + "の自動ドロー終了！");
-        
     }
 
     void CheckAutoDrawAbility(int player)
