@@ -246,15 +246,12 @@ public class BJdraw : MonoBehaviour
 
         cardManager.DrawAndDisplayCard(deck, cardManager.hand2, handArea2, cardPrefab, cardSize, isInitialDeal);
 
-        //if (cardManager.hand2.Count > handArea2.childCount)
-        //{
-        //    cardManager.RevealCards(cardManager.hand2, handArea2);
-        //}
 
-        if (!forceCardHidden2)
-        {
-            UpdatePoint2();
-        }
+
+        //cardManager.RevealCards(cardManager.hand2, handArea2);
+
+
+        UpdatePoint2();
     }
 
     public void DrawCard3()
@@ -308,10 +305,8 @@ public class BJdraw : MonoBehaviour
         }
 
         cardManager.DrawAndDisplayCard(deck, cardManager.hand3, handArea3, cardPrefab, cardSize, isInitialDeal);
-        if (!forceCardHidden3)
-        {
-            UpdatePoint3();
-        }
+        //Debug.Log("P3 HIT後の手札枚数：" + cardManager.hand3.Count);
+        UpdatePoint3();
     }
 
     public void ConfirmBet1()
@@ -484,6 +479,8 @@ public class BJdraw : MonoBehaviour
 
         // 表向きのカードだけで合計を計算
         int total = cardManager.CalculatePoint(visibleHand);
+        Debug.Log("バースト判定の合計：" + total);
+
 
         // 21以下ならバーストしない
         if (total <= 21)
@@ -520,6 +517,7 @@ public class BJdraw : MonoBehaviour
 
             isBust = true;
             isStand = true;
+            Debug.Log("P1バースト状態：" + isBust);
         }
         // P2
         else if (playerHand == cardManager.hand2)
@@ -543,6 +541,7 @@ public class BJdraw : MonoBehaviour
 
             isBust2 = true;
             isStand2 = true;
+            Debug.Log("P2バースト状態：" + isBust2);
         }
         // P3
         else if (playerHand == cardManager.hand3)
@@ -566,6 +565,7 @@ public class BJdraw : MonoBehaviour
 
             isBust3 = true;
             isStand3 = true;
+            Debug.Log("P3バースト状態：" + isBust3);
         }
 
         if (advanceTurn)
@@ -1224,7 +1224,6 @@ public class BJdraw : MonoBehaviour
             player3UI.SetActive(GameSettings.IsActive[2]);
     }
 
-
     public void ChangeBetCurrentPlayer(int amount)
     {
         int player = turnManager.GetCurrentTurn();
@@ -1249,9 +1248,7 @@ public class BJdraw : MonoBehaviour
         moneyManager.ChangeBet(player, amount);
     }
 
-
     // BET変更
-
     public void IncreaseBet1()
     {
         if (turnManager.GetCurrentTurn() != 1)
