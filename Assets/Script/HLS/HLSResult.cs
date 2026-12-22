@@ -66,7 +66,7 @@ public class HLSResult : MonoBehaviour
             if (currentRank >= 1 && currentRank <= 3)
             {
                 currentRankText.text =
-                    $"NEW RECORD!\nHISTORY RANKING {currentRank}位";
+                    $"NEW RECORD!\nRANKING {currentRank}位";
             }
             else
             {

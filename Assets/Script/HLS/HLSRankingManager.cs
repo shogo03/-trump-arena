@@ -30,7 +30,7 @@ public class HLSRankingManager : MonoBehaviour
         return ranking;
     }
 
-    // スコア登録・順位取得
+    // スコア登録・今回の順位取得
     public static int AddScore(int newScore)
     {
         List<int> ranking = GetRanking();
@@ -40,7 +40,7 @@ public class HLSRankingManager : MonoBehaviour
         // 高い順に並び替え
         ranking.Sort((a, b) => b.CompareTo(a));
 
-        // 今回のスコアの順位を取得
+        // 今回のスコアの順位
         int rank = ranking.IndexOf(newScore) + 1;
 
         // TOP3に入らなければ0
@@ -59,9 +59,9 @@ public class HLSRankingManager : MonoBehaviour
         }
 
         // 保存
-        string data = string.Join(",", ranking);
+        string saveData = string.Join(",", ranking);
 
-        PlayerPrefs.SetString(RankingKey, data);
+        PlayerPrefs.SetString(RankingKey, saveData);
         PlayerPrefs.Save();
 
         return rank;
