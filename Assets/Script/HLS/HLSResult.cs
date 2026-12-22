@@ -148,7 +148,7 @@ public class HLSResult : MonoBehaviour
         if (currentRankText != null)
         {
             if (currentRank >= 1 && currentRank <= 3)
-                currentRankText.text = $"NEW RECORD!\n{currentRank}位";
+                currentRankText.text = $"NEW !\n{currentRank}位";
             else
                 currentRankText.text = "ランキング圏外";
 
@@ -191,7 +191,7 @@ public class HLSResult : MonoBehaviour
 
         if (currentRankText != null)
         {
-            currentRankText.text = "ランキングリセット済み";
+            currentRankText.text = "リセット済み";
             currentRankText.color = Color.white;
         }
 
