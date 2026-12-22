@@ -116,6 +116,8 @@ public class BJdraw : MonoBehaviour
     public GameObject player2UI;
     public GameObject player3UI;
 
+    public BJUsedAbilityUI usedAbilityUI;
+
     public void DrawCard()
     {
         
@@ -1965,6 +1967,17 @@ public class BJdraw : MonoBehaviour
             );
         }
     }
+
+    void UpdateUsedAbilityUI()
+    {
+        if (usedAbilityUI != null)
+        {
+            usedAbilityUI.UpdateUsedAbilities();
+        }
+    }
+
 }
 //Ç±Ç±Ç©ÇÁâ∫ ïœçXóp
-
+//a
+//b
+//ÇÉ
